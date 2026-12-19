@@ -1349,7 +1349,7 @@ function initLive(){
   const loadSb=()=>window.supabase?Promise.resolve(window.supabase):new Promise((res,rej)=>{const s=document.createElement('script');s.src=LIVE.lib;s.async=true;s.onload=()=>window.supabase?res(window.supabase):rej(new Error('lib'));s.onerror=()=>rej(new Error('lib'));document.head.appendChild(s)});
   /* page claude.ai : la Communauté vit sur le site en ligne, on y renvoie */
   const commLink=()=>{const tools=document.querySelector('header .tools');if(!tools||$('commLink'))return;
-    const a=el('a','btn','🟢 Communauté');a.id='commLink';a.href='https://repertoire-reggae.netlify.app/';a.target='_blank';a.rel='noopener';
+    const a=el('a','btn','🟢 Communauté');a.id='commLink';a.href='https://metaal-code.github.io/repertoire-reggae/';a.target='_blank';a.rel='noopener';
     a.title='Tchat, big up, vote du mois et propositions : sur le site en ligne';tools.appendChild(a)};
   (async()=>{if(!(await ping())){commLink();return}let sbLib;try{sbLib=await loadSb()}catch(e){return}
     const sb=sbLib.createClient(LIVE.url,LIVE.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storageKey:'rr-auth'}});

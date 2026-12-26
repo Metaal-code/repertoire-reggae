@@ -146,6 +146,12 @@ sub_once("const rrLink=a=>location.origin+location.pathname+'#a='+rrSlug(a.name)
 sub_once('<button class="about-link" id="aboutFoot">Qui sommes-nous ?</button></p>',
          '<button class="about-link" id="aboutFoot">Qui sommes-nous ?</button> · <a href="a/">Tous les artistes de A à Z</a></p>', 'lien A-Z')
 
+# 6) validation Google Search Console (compte de Vincent)
+GSV = '<meta name="google-site-verification" content="c_aBIv30EGfCrdS6BziSZkVsLpW4PSEy7pW51kChkMs" />'
+if GSV not in h:
+    i = h.find('<meta name="viewport"'); j = h.find('>', i) + 1
+    h = h[:j] + '\n' + GSV + h[j:]; done.append('validation Search Console')
+
 open(p, 'w', encoding='utf-8').write(h)
 print(f'{n0} -> {len(h)} caractères')
 print('\n'.join(' - ' + d for d in done))

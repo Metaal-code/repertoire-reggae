@@ -140,6 +140,12 @@ PL = ('<div id="rrPlayer" hidden role="region" aria-label="Lecture en continu"><
 if 'id="rrPlayer"' not in h:
     a = '<div class="fab">'; assert h.count(a) == 1; h = h.replace(a, PL + a); done.append('lecteur : mini-lecteur')
 
+# 5) pages par artiste : le lien copié mène à la page dédiée ; lien A-Z dans le pied de page
+sub_once("const rrLink=a=>location.origin+location.pathname+'#a='+rrSlug(a.name);",
+         "const rrLink=a=>location.origin+location.pathname.replace(/[^/]*$/,'')+'a/'+rrSlug(a.name)+'/';", 'lien copié vers la page artiste')
+sub_once('<button class="about-link" id="aboutFoot">Qui sommes-nous ?</button></p>',
+         '<button class="about-link" id="aboutFoot">Qui sommes-nous ?</button> · <a href="a/">Tous les artistes de A à Z</a></p>', 'lien A-Z')
+
 open(p, 'w', encoding='utf-8').write(h)
 print(f'{n0} -> {len(h)} caractères')
 print('\n'.join(' - ' + d for d in done))

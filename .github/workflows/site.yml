@@ -1,0 +1,38 @@
+# Site public du Répertoire Reggae :
+#  1. réapplique les améliorations de la page publique (allègement, partage, frise, lecteur…)
+#  2. génère une page + une image de partage par artiste, l'index A-Z, sitemap.xml et robots.txt
+# Se lance à chaque dépôt sur main, chaque nuit (pour suivre les ajouts faits dans Supabase) et à la demande.
+name: Site public
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'tools/**', '.github/workflows/site.yml']
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: site-public
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow==11.0.0 fonttools==4.55.3
+      - name: Page publique
+        run: python3 tools/patch_public.py index.html
+      - name: Pages par artiste
+        run: python3 tools/build_pages.py
+      - name: Enregistrer les changements
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Rien à changer"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Site public mis à jour automatiquement"
+          git push

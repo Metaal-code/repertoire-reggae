@@ -208,7 +208,7 @@ def head(title, desc, url, img, extra=''):
 <meta property="og:image" content="{E(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{E(img)}">
 <link rel="icon" href="{SITE}favicon.svg" type="image/svg+xml"><link rel="icon" href="{SITE}favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="{SITE}apple-touch-icon.png">
-<meta name="theme-color" content="#14110d">{FONTLINK}<style>{CSS}</style>{extra}</head><body>"""
+<meta name="theme-color" content="#14110d"><link rel="manifest" href="{SITE}manifest.webmanifest">{FONTLINK}<style>{CSS}</style>{extra}</head><body>"""
 
 
 def artist_page(a, arts):

@@ -152,6 +152,18 @@ if GSV not in h:
     i = h.find('<meta name="viewport"'); j = h.find('>', i) + 1
     h = h[:j] + '\n' + GSV + h[j:]; done.append('validation Search Console')
 
+# 7) application installable
+APPHEAD = ('<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#14110d">\n'
+           '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
+           '<meta name="apple-mobile-web-app-title" content="Reggae">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">')
+if 'rel="manifest"' not in h:
+    i = h.find('<meta name="viewport"'); j = h.find('>', i) + 1
+    h = h[:j] + '\n' + APPHEAD + h[j:]; done.append('appli : manifeste')
+sub_once('<button id="rand">Artiste au hasard</button>',
+         '<button id="rand">Artiste au hasard</button>     <button id="installBtn" hidden>📲 Installer l\'appli</button>', 'appli : bouton')
+APPJS = open(os.path.join(AD, 'rr-app.js'), encoding='utf-8').read()
+put_block('\n/* rr-app:start */\n', '/* rr-app:end */\n', APPJS, "const rer=()=>{shown=150;render()};", 'appli : code')
+
 open(p, 'w', encoding='utf-8').write(h)
 print(f'{n0} -> {len(h)} caractères')
 print('\n'.join(' - ' + d for d in done))

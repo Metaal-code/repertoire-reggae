@@ -2,6 +2,12 @@
 <html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14110d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reggae">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="google-site-verification" content="c_aBIv30EGfCrdS6BziSZkVsLpW4PSEy7pW51kChkMs" />
 <meta name="description" content="Répertoire gratuit et sans pub des artistes reggae de 1950 à aujourd'hui : ska, rocksteady, roots, dub, lovers rock, dancehall… Fiches, biographies, vidéos et liens d'écoute.">
 <link rel="canonical" href="https://metaal-code.github.io/repertoire-reggae/">
@@ -499,7 +505,7 @@ body{top:0!important;position:static!important}.goog-text-highlight{background:n
     <button type="button" id="langBtn" class="langbtn notranslate" translate="no" title="Changer la langue : Français → English → Patwa jamaïcain">🇫🇷 Français</button>
     <div class="seg" role="group" aria-label="Thème"><button data-m="dark" aria-pressed="true">☾ Sombre</button><button data-m="light" aria-pressed="false">☀ Clair</button></div>
     <button id="aboutBtn">Qui sommes-nous ?</button>
-    <button id="rand">Artiste au hasard</button>
+    <button id="rand">Artiste au hasard</button>     <button id="installBtn" hidden>📲 Installer l'appli</button>
     <button id="selBtn">★ Partager ma sélection</button>
       <button id="snakeBtn">🐍 Snake Reggae</button>
         <button id="copy" class="admin">Copier en CSV</button>
@@ -1007,6 +1013,25 @@ function render(){
   try{rpLabel()}catch(e){}
 }
 const rer=()=>{shown=150;render()};
+/* rr-app:start */
+/* rr-app : application installable (manifeste + service worker + bouton Installer) */
+(()=>{
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/i.test(location.hostname)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+  const b=$('installBtn');if(!b||standalone)return;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let ev=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
+  addEventListener('appinstalled',()=>{b.hidden=true;toast('Appli installée ✓ Retrouve-la sur ton écran d’accueil')});
+  if(ios)b.hidden=false;
+  b.onclick=async()=>{
+    if(ev){ev.prompt();try{await ev.userChoice}catch(e){}ev=null;return}
+    if(ios){toast('Sur iPhone : touche le bouton Partager ⬆️ puis « Sur l’écran d’accueil »');return}
+    toast('Dans le menu du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil »');
+  };
+})();
+/* rr-app:end */
+
 /* rr-addons:start */
 /* rr-addons : frise chronologique + lecture en continu (inséré dans le bloc principal) */
 const FR0=1950,FR1=Math.max(2026,new Date().getFullYear());

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://metaal-code.github.io/repertoire-reggae/sitemap.xml

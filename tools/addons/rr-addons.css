@@ -30,3 +30,8 @@
 #rrPlayer .rp-bar button:not(.rp-ti){min-height:36px;min-width:36px;padding:0 8px;font-size:15px;border-radius:10px}
 #rrPlayer .rp-bar button.on{background:var(--gold);color:#111}
 @media(max-width:600px){.frise{margin-top:-8px}#rrPlayer{left:12px;right:12px;width:auto}#rrPlayer .rp-bar{gap:4px;padding:6px 8px}#rrPlayer .rp-bar button:not(.rp-ti){min-width:32px;padding:0 4px;font-size:14px}.fr-ticks span:nth-child(even){display:none}}
+#rrInstall{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6)}
+#rrInstall .ri-box{width:min(440px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px 20px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#rrInstall h3{font:400 24px/1.15 Anton,sans-serif;margin:0 0 10px;letter-spacing:.02em}
+#rrInstall ol{margin:0 0 16px;padding-left:22px;line-height:1.5}#rrInstall li{margin:6px 0}
+#rrInstall button{width:100%;min-height:46px;margin-top:8px;font-size:16px}

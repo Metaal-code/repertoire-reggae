@@ -91,6 +91,55 @@ sub_once("$('shClose').onclick=closeSheet;\n",
          "$('shClose').onclick=closeSheet;\n  $('shLink').onclick=()=>{const u=rrLink(a);const ok=()=>toast('Lien de la fiche copié ✓');(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(ok,()=>{try{prompt('Lien de la fiche :',u)}catch(e){}})};\n",
          'action copier le lien')
 
+# 4) frise chronologique + lecture en continu (fichiers tools/addons/)
+import os, re as _re
+AD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'addons')
+CSS = open(os.path.join(AD, 'rr-addons.css'), encoding='utf-8').read()
+JS = open(os.path.join(AD, 'rr-addons.js'), encoding='utf-8').read()
+def put_block(start, end, content, anchor, label, before=False):
+    global h
+    blk = start + content + end
+    i = h.find(start)
+    if i >= 0:
+        j = h.find(end, i); assert j > i, label
+        h = h[:i] + blk + h[j+len(end):]; done.append(label + ' (mis à jour)')
+    else:
+        assert h.count(anchor) == 1, (label, h.count(anchor))
+        h = h.replace(anchor, (blk + anchor) if before else (anchor + blk)); done.append(label)
+put_block('<style id="rr-addons">\n', '</style>\n', CSS, '</head>', 'styles frise et lecteur', before=True)
+put_block('\n/* rr-addons:start */\n', '/* rr-addons:end */\n', JS, "const rer=()=>{shown=150;render()};", 'code frise et lecteur')
+sub_once("const st={q:'',genre:'',country:'',type:'',order:'y',fav:false};",
+         "const st={q:'',genre:'',country:'',type:'',order:'y',fav:false,y0:null,y1:null};", 'frise : état')
+sub_once("&&(!f.fav||fav.has(norm(a.name)))&&inDec(a,d));",
+         "&&(!f.fav||fav.has(norm(a.name)))&&inDec(a,d)&&(f.noYR||yrOK(a)));", 'frise : filtre')
+sub_once("fillSelects();drawEras();drawEq();",
+         "fillSelects();drawEras();drawEq();try{drawFrise()}catch(e){}", 'frise : dessin')
+sub_once("$('more').hidden=r.length<=shown;\n}",
+         "$('more').hidden=r.length<=shown;\n  try{rpLabel()}catch(e){}\n}", 'lecteur : compteur')
+sub_once("st.q&&`« ${st.q} »`].filter(Boolean);",
+         "st.q&&`« ${st.q} »`,st.y0!=null&&(st.y0===st.y1?String(st.y0):st.y0+'–'+st.y1)].filter(Boolean);", 'frise : filtre actif')
+sub_once("Object.assign(st,{q:'',genre:'',country:'',type:'',fav:false});dec=null;",
+         "Object.assign(st,{q:'',genre:'',country:'',type:'',fav:false,y0:null,y1:null});dec=null;", 'frise : tout effacer')
+FRISE = ('\n  <div class="frise" id="frise" aria-label="Frise chronologique"><div class="fr-head"><b>Frise chronologique</b>'
+         '<span id="frLab">1950 → aujourd\'hui</span><button id="frReset" hidden>Toute la période</button></div>'
+         '<div class="fr-bars" id="frBars" aria-hidden="true"></div>'
+         '<div class="fr-rng"><span class="fr-sel" id="frSel"></span>'
+         '<input type="range" id="frA" step="1" value="1950" aria-label="Début de la période">'
+         '<input type="range" id="frB" step="1" value="2026" aria-label="Fin de la période"></div>'
+         '<div class="fr-ticks" id="frTicks"></div></div>')
+EQ = '<div class="eq" id="eq" aria-label="Artistes par décennie de début"></div>'
+if 'id="frise"' not in h:
+    assert h.count(EQ) == 1; h = h.replace(EQ, EQ + FRISE); done.append('frise : bloc')
+sub_once('<div class="count"><span id="count"></span><span id="active"></span></div>',
+         '<div class="count"><span id="count"></span><button id="playAll" disabled>▶ Tout écouter</button><span id="active"></span></div>', 'lecteur : bouton')
+PL = ('<div id="rrPlayer" hidden role="region" aria-label="Lecture en continu"><div class="rp-vid"><div id="rpYT"></div></div>'
+      '<div class="rp-bar"><button class="rp-ti" id="rpTi" title="Ouvrir la fiche"><b id="rpName">—</b><small id="rpPos"></small></button>'
+      '<button id="rpPrev" aria-label="Vidéo précédente">⏮</button><button id="rpPlay" aria-label="Lecture / pause">▶</button>'
+      '<button id="rpNext" aria-label="Vidéo suivante">⏭</button><button id="rpShuf" aria-pressed="false" aria-label="Lecture aléatoire">🔀</button>'
+      '<button id="rpMin" aria-label="Réduire la vidéo">▾</button><button id="rpClose" aria-label="Fermer le lecteur">✕</button></div></div>\n')
+if 'id="rrPlayer"' not in h:
+    a = '<div class="fab">'; assert h.count(a) == 1; h = h.replace(a, PL + a); done.append('lecteur : mini-lecteur')
+
 open(p, 'w', encoding='utf-8').write(h)
 print(f'{n0} -> {len(h)} caractères')
 print('\n'.join(' - ' + d for d in done))

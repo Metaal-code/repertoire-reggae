@@ -11,8 +11,7 @@ function rrDesign(){
   /* chiffres clés */
   const sub=$('sub'),tag=document.querySelector('header .tag');
   if(tag&&!$('rrStats')){const d=document.createElement('div');d.className='rr-stats';d.id='rrStats';d.setAttribute('aria-live','polite');tag.after(d);
-    const c=document.createElement('div');c.className='rr-cta';c.innerHTML=`<button type="button" class="go" id="rrGo">${RRI.play}Tout écouter</button>`;d.after(c);
-    $('rrGo').onclick=()=>{const b=$('playAll');if(b&&!b.disabled)b.click()};}
+  }
   if($('rrStats')){
     if(typeof SYNCED!=='undefined'&&!SYNCED){$('rrStats').innerHTML='<div><b>…</b><span>chargement</span></div>';sub&&sub.classList.remove('rr-hide')}
     else{const A=all(),pays=new Set(A.map(a=>a.country).filter(Boolean)).size,v=A.filter(a=>ytId(a.video)).length;

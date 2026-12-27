@@ -164,6 +164,12 @@ sub_once('<button id="rand">Artiste au hasard</button>',
 APPJS = open(os.path.join(AD, 'rr-app.js'), encoding='utf-8').read()
 put_block('\n/* rr-app:start */\n', '/* rr-app:end */\n', APPJS, "const rer=()=>{shown=150;render()};", 'appli : code')
 
+# 8) nouveau dessin des éléments (mêmes couleurs)
+DCSS = open(os.path.join(AD, 'rr-design.css'), encoding='utf-8').read()
+DJS = open(os.path.join(AD, 'rr-design.js'), encoding='utf-8').read()
+put_block('<style id="rr-design">\n', '</style>\n', DCSS, '</head>', 'design : styles', before=True)
+put_block('\n/* rr-design:start */\n', '/* rr-design:end */\n', DJS, "const rer=()=>{shown=150;render()};", 'design : code')
+
 open(p, 'w', encoding='utf-8').write(h)
 print(f'{n0} -> {len(h)} caractères')
 print('\n'.join(' - ' + d for d in done))

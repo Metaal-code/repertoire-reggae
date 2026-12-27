@@ -30,7 +30,7 @@ function drawFrise(){
 /* ---------- lecture en continu ---------- */
 const RP={q:[],i:0,shuf:false,yt:null,ready:false,startedAt:0};
 const rpEl=()=>$('rrPlayer');
-function rpLabel(){const b=$('playAll');if(!b)return;const n=last.filter(a=>ytId(a.video)).length;b.textContent=`▶ Tout écouter (${n} vidéo${n>1?'s':''})`;b.disabled=!n}
+function rpLabel(){try{rrDesign()}catch(e){}const b=$('playAll');if(!b)return;const n=last.filter(a=>ytId(a.video)).length;b.textContent=`▶ Tout écouter (${n} vidéo${n>1?'s':''})`;b.disabled=!n}
 function rpMusicOff(){/* met en pause le lecteur musical du site sans changer sa préférence enregistrée */
   const pl=$('player');if(!pl||!pl.classList.contains('on'))return;let prev=null;try{prev=localStorage.getItem('reggae-music')}catch(e){}
   try{$('playBtn').click()}catch(e){}try{prev==null?localStorage.removeItem('reggae-music'):localStorage.setItem('reggae-music',prev)}catch(e){}}

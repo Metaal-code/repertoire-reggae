@@ -4,7 +4,7 @@ l'index A-Z (a/index.html), sitemap.xml, robots.txt et 404.html.
 Les données viennent de Supabase (lecture publique) + la liste de base intégrée à index.html.
 Usage : python3 tools/build_pages.py [--data fichier.json] [--no-images]
 """
-import os, re, sys, json, html, hashlib, unicodedata, shutil, datetime, urllib.request
+import os, re, sys, json, html, hashlib, math, unicodedata, shutil, datetime, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = os.path.join(ROOT, 'tools', 'fonts')
@@ -346,30 +346,57 @@ def background():
     return im.copy()
 
 
+def rr_hash(name):
+    h = 2166136261
+    for ch in name:
+        for cu in (ch.encode('utf-16-le')[i:i+2] for i in range(0, len(ch.encode('utf-16-le')), 2)):
+            h ^= int.from_bytes(cu, 'little'); h = (h * 16777619) & 0xFFFFFFFF
+    return h
+
+
+def rr_rand(seed):
+    st = [seed & 0xFFFFFFFF]
+    def imul(x, y): return (x * y) & 0xFFFFFFFF
+    def r():
+        st[0] = (st[0] + 0x6D2B79F5) & 0xFFFFFFFF; a = st[0]
+        t = imul(a ^ (a >> 15), 1 | a)
+        t = ((t + imul(t ^ (t >> 7), 61 | t)) & 0xFFFFFFFF) ^ t
+        return ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296
+    return r
+
+
+def wave_bars(name, n):
+    r = rr_rand(rr_hash(name)); ph = [r() * 6.283 for _ in range(4)]; fr = [.05 + r() * .35 for _ in range(4)]; out = []
+    for i in range(n):
+        v = sum(math.sin(i * fr[k] + ph[k]) for k in range(4))
+        out.append(min(1, abs(v / 4) * .8 + r() * .2 + .08))
+    return out
+
+
 def og_image(a, path):
-    from PIL import ImageDraw
-    im = background(); d = ImageDraw.Draw(im)
-    draw_text(d, (70, 62), 'RÉPERTOIRE REGGAE · FICHE ARTISTE', fonts('ws6', 24), '#f2b705')
-    name = a['name']; maxw = 760; lines = None
-    for size in (118, 104, 92, 80, 70, 60, 52, 46):
-        fl = fonts('anton', size); lines = wrap(d, name, fl, maxw, 2)
-        if lines: break
-    if not lines:
-        fl = fonts('anton', 46); lines = [name[:40] + '…']
-    lh = int(size * 1.12); y = 118
-    for l in lines:
-        draw_text(d, (70, y), l, fl, '#f3ede2'); y += lh
-    y += 30
-    meta = ' · '.join(x for x in [a.get('country'), ('depuis ' + str(a['year'])) if a.get('year') else None, kind(a)] if x)
-    draw_text(d, (70, y), meta, fonts('ws6', 34), '#20a256'); y += 58
-    x = 70; fl = fonts('ws4', 26)
-    for g in (a.get('genres') or [])[:3]:
-        t = glabel(g); w = tw(d, t, fl) + 34
-        if x + w > 800: break
-        d.rounded_rectangle([x, y, x + w, y + 48], radius=24, fill='#2a241c', outline='#3a332a')
-        draw_text(d, (x + 17, y + 9), t, fl, '#f3ede2'); x += w + 12
-    draw_text(d, (70, 560), 'metaal-code.github.io/repertoire-reggae', fonts('ws4', 24), '#b5a993')
-    im.save(path, 'JPEG', quality=74, optimize=True, progressive=False)
+    from PIL import Image, ImageDraw
+    W, H, S = 1200, 630, 2
+    im = Image.new('RGB', (W * S, H * S), '#14110c'); d = ImageDraw.Draw(im)
+    for i, c in enumerate(['#d7263d', '#f2b705', '#1f9d55']):
+        d.rectangle([i * W * S // 3, 0, (i + 1) * W * S // 3, 12 * S], fill=c)
+    n = 28; bars = wave_bars(a['name'], n); x0, x1, cy, hmax = 70, 1130, 215, 250
+    st = (x1 - x0) / n; bw = st * .62; cols = ['#d7263d', '#f2b705', '#1f9d55']
+    for i, v in enumerate(bars):
+        h = max(10, v * hmax); x = x0 + i * st
+        d.rounded_rectangle([x * S, (cy - h / 2) * S, (x + bw) * S, (cy + h / 2) * S], radius=int(bw * S / 2), fill=cols[min(2, int(i / n * 3))])
+    im = im.resize((W, H), Image.LANCZOS); d = ImageDraw.Draw(im)
+    name = a['name']; fl = None
+    for size in (104, 92, 80, 70, 60, 52, 44):
+        fl = fonts('anton', size)
+        if tw(d, name, fl) <= 1060: break
+    if tw(d, name, fl) > 1060:
+        while len(name) > 4 and tw(d, name + '…', fl) > 1060: name = name[:-1]
+        name += '…'
+    draw_text(d, (70, 375), name, fl, '#f3ecd9')
+    meta = ' · '.join(x for x in [a.get('country'), ('depuis ' + str(a['year'])) if a.get('year') else None, ', '.join(glabel(g) for g in (a.get('genres') or [])[:2])] if x)
+    draw_text(d, (72, 505), meta, fonts('ws6', 32), '#f2b705')
+    draw_text(d, (72, 562), 'Répertoire Reggae · metaal-code.github.io/repertoire-reggae', fonts('ws4', 24), '#a99d86')
+    im.save(path, 'JPEG', quality=80, optimize=True, progressive=False)
 
 
 # ---------- écriture ----------
@@ -394,7 +421,7 @@ def main():
     for a in arts:
         n_html += write_if_changed(os.path.join(adir, a['slug'], 'index.html'), artist_page(a, arts))
         if imgs:
-            sig = hashlib.sha1(json.dumps([a['name'], a.get('country'), a.get('year'), a.get('type'), a.get('genres'), 4], ensure_ascii=False).encode()).hexdigest()[:12]
+            sig = hashlib.sha1(json.dumps([a['name'], a.get('country'), a.get('year'), a.get('type'), a.get('genres'), 5], ensure_ascii=False).encode()).hexdigest()[:12]
             p = os.path.join(odir, a['slug'] + '.jpg'); sp = os.path.join(odir, '.sig', a['slug'])
             try: old = open(sp).read()
             except FileNotFoundError: old = ''

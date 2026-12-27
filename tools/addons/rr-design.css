@@ -75,10 +75,11 @@ header .tools .seg button[aria-pressed="true"]{background:var(--gold)!important;
 .rr-play{position:absolute;left:14px;top:52px;z-index:1;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;border:0;background:#14110c;color:#f2b705;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer}
 .rr-play svg{width:16px;height:16px;margin-left:2px}
 .rr-play:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-/* miniatures */
-.row.has-thumb>.yr::after,.rr-banner.has-thumb::after{display:none}
-.rr-thumb{position:absolute;right:12px;top:14px;width:72px;height:72px;border-radius:50%;object-fit:cover;border:4px solid #0b0a08;box-shadow:0 0 0 2px var(--gold);z-index:1}
-.rr-bthumb{position:absolute;right:30px;top:30px;width:120px;height:120px;border-radius:50%;object-fit:cover;border:6px solid #0b0a08;box-shadow:0 0 0 3px var(--gold);z-index:1}
+/* miniatures (photo ou onde sonore) */
+.row.has-thumb>.yr::after,.row.has-thumb>.yr::before,.rr-banner.has-thumb::after,.rr-banner.has-thumb::before{display:none}
+.rr-thumb{position:absolute;right:14px;top:12px;width:76px;height:76px;border-radius:16px;object-fit:cover;box-shadow:0 0 0 3px rgba(11,10,8,.55),0 8px 18px rgba(0,0,0,.35);z-index:1;overflow:hidden;display:block}
+.rr-bthumb{position:absolute;right:26px;top:50%;transform:translateY(-50%);width:136px;height:136px;border-radius:22px;object-fit:cover;box-shadow:0 0 0 4px rgba(11,10,8,.55),0 12px 26px rgba(0,0,0,.4);z-index:1;overflow:hidden;display:block}
+.rr-wave svg{display:block;width:100%;height:100%}
 /* ---- fiche artiste ---- */
 #sheetBox{padding:0!important;width:min(900px,100%)!important;gap:16px!important;overflow:auto}
 #sheetBox>*{margin-left:24px;margin-right:24px}
@@ -121,8 +122,9 @@ header .tools .seg button[aria-pressed="true"]{background:var(--gold)!important;
   .row>.yr{height:56px;width:56px;margin:0;padding:0;border-radius:12px;display:grid;place-items:center;font-size:17px!important;letter-spacing:-.02em}
   .row>.yr::before,.row>.yr::after{display:none}
   .rr-thumb{inset:0;width:100%;height:100%;border-radius:12px;border:0;box-shadow:none}
+  .row.has-thumb>.yr{background:#14110c!important}
   .row.has-thumb>.yr::before{display:block!important;content:attr(data-y);position:absolute;left:3px;right:3px;bottom:3px;top:auto;width:auto;height:auto;border-radius:6px;background:rgba(11,10,8,.78);color:#f2b705;font-size:12px;line-height:1.4;text-align:center;z-index:2}
-  .rr-bthumb{width:84px;height:84px;right:18px;top:30px;border-width:4px}
+  .rr-bthumb{width:88px;height:88px;right:16px;border-radius:16px}
   .row>div:nth-child(2){padding-left:4px}
   .row .nm{font-size:16px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .row>.chips{display:none}

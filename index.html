@@ -1163,9 +1163,8 @@ const rer=()=>{shown=150;render()};
 /* rr-design:start */
 /* rr-design : éléments ajoutés par le nouveau dessin (chiffres, pastilles, bouton ▶, bandeau de fiche, barre téléphone) */
 const RRI={play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>'};
-/* miniatures : photo de l'artiste (ajoutée dans sa fiche) — pour l'instant sur une liste d'artistes */
-const RR_THUMBS=['Metaal-Liquide'];
-function rrThumb(a){if(!a||!RR_THUMBS.includes(a.name)||!Array.isArray(a.photos)||!a.photos.length)return null;const ph=a.photos[0];return{src:ph.f||ph.u,alt:ph.u,label:ph.alt||a.name}}
+/* miniatures : première photo ajoutée dans la fiche de l'artiste (sinon le vinyle reste affiché) */
+function rrThumb(a){if(!a||!Array.isArray(a.photos)||!a.photos.length)return null;const ph=a.photos[0];return{src:ph.f||ph.u,alt:ph.u,label:ph.alt||a.name}}
 function rrImg(t,cls){const im=document.createElement('img');im.className=cls;im.alt='';im.loading='lazy';im.decoding='async';im.src=t.src;im.onerror=()=>{if(t.alt&&im.src.indexOf(t.alt)<0)im.src=t.alt;else im.remove()};return im}
 function rrFmt(n){return n>=1000?n.toLocaleString('fr-FR'):String(n)}
 function rrPlayFrom(a){

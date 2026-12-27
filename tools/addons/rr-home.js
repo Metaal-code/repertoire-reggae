@@ -30,7 +30,7 @@ function rrBento(){
       <div class="rr-tile rr-t-new"><h3>Nouveautés</h3><div id="rrTNew"></div></div>
       <div class="rr-tile rr-t-pays"><h3>Pays</h3><div id="rrTPays"></div></div>
       <button type="button" class="rr-tile rr-t-coll" id="rrTColl"></button>
-      <div class="rr-tile rr-t-wide rr-t-bu" id="rrTBu"><h3><i class="rr-dot"></i>Big up en direct</h3></div>
+      <div class="rr-tile rr-t-wide rr-t-bu" id="rrTBu"><h3><i class="rr-dot"></i>Big up en direct</h3><div class="rr-bu-empty"><p>Pas de big up en ce moment : sois le premier !</p><button type="button" id="rrBuSend">Envoyer un big up</button></div></div>
       <div class="rr-tile rr-t-wide rr-t-don" id="rrTDon"></div>
       <button type="button" class="rr-tile rr-t-frise" id="rrTFrise"><h3>Frise</h3><div class="rr-mini" id="rrTMini"></div></button>
       <button type="button" class="rr-tile rr-t-radio" id="rrTRadio"><h3>Radio en continu</h3><b>Tout écouter</b><span id="rrTRadioN"></span><em>▶ Lancer</em></button>
@@ -41,6 +41,7 @@ function rrBento(){
     const grabBu=()=>{const bu=$('bigup');if(bu&&bu.parentNode!==$('rrTBu')){$('rrTBu').appendChild(bu);return true}return false};
     if(!grabBu()){let n=0;const t=setInterval(()=>{if(grabBu()||++n>60)clearInterval(t)},1000)}
     $('rrTColl').onclick=rrOpenColl;
+    $('rrBuSend').onclick=()=>{const b=document.querySelector('[data-go="m"]')||$('commBtn')||$('commLink');if(b)b.click()};
     $('rrTFrise').onclick=()=>{const f=$('frise');if(f)scrollTo({top:f.getBoundingClientRect().top+scrollY-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
     $('rrTRadio').onclick=()=>{const p=$('playAll');if(p&&!p.disabled)p.click()};
     const st=$('rrStats');if(st)$('rrTStats').appendChild(st);}

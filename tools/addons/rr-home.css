@@ -52,6 +52,8 @@ button.rr-tile:hover{border-color:var(--goldi)}
 .rr-tile em{font-style:normal;font-weight:700;font-size:13px;color:var(--goldi);margin-top:auto}
 .rr-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 25%,transparent);display:inline-block}
 .rr-t-bu h3{color:var(--green)}
+.rr-bu-empty{display:none;flex-direction:column;align-items:flex-start;gap:10px;margin:auto 0}.rr-bu-empty p{margin:0;color:var(--mut)}.rr-bu-empty button{min-height:44px;border-radius:12px}
+.rr-t-bu:not(:has(#bigup:not([hidden]))) .rr-bu-empty{display:flex}
 .rr-t-bu,.rr-t-sel{min-height:130px}
 .rr-t-bu .ticker,.rr-t-sel .ticker{margin:auto 0!important;border-radius:14px!important;box-shadow:none!important}
 .rr-t-don{padding:0;background:var(--green);border-color:transparent}

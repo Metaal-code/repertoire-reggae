@@ -1,5 +1,9 @@
 /* rr-design : éléments ajoutés par le nouveau dessin (chiffres, pastilles, bouton ▶, bandeau de fiche, barre téléphone) */
 const RRI={play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>'};
+/* miniatures : photo de l'artiste (ajoutée dans sa fiche) — pour l'instant sur une liste d'artistes */
+const RR_THUMBS=['Metaal-Liquide'];
+function rrThumb(a){if(!a||!RR_THUMBS.includes(a.name)||!Array.isArray(a.photos)||!a.photos.length)return null;const ph=a.photos[0];return{src:ph.f||ph.u,alt:ph.u,label:ph.alt||a.name}}
+function rrImg(t,cls){const im=document.createElement('img');im.className=cls;im.alt='';im.loading='lazy';im.decoding='async';im.src=t.src;im.onerror=()=>{if(t.alt&&im.src.indexOf(t.alt)<0)im.src=t.alt;else im.remove()};return im}
 function rrFmt(n){return n>=1000?n.toLocaleString('fr-FR'):String(n)}
 function rrPlayFrom(a){
   let q=last.filter(x=>ytId(x.video));let i=q.indexOf(a);
@@ -29,6 +33,8 @@ function rrDesign(){
       return `<button type="button" class="rr-pill" data-g="${esc(o.value)}" aria-pressed="${st.genre===o.value}">${esc(lab)}<i>${m[2]}</i></button>`}).join('');
     $('rrType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((st.type||'')===b.dataset.t)));}
   /* bouton ▶ sur chaque carte */
+  $('list').querySelectorAll('.row').forEach(r=>{const a0=last[+r.dataset.k],t=rrThumb(a0),y=r.querySelector('.yr');
+    if(t&&y&&!y.querySelector('.rr-thumb')){y.dataset.y=y.textContent.trim();y.appendChild(rrImg(t,'rr-thumb'));r.classList.add('has-thumb')}});
   $('list').querySelectorAll('.row').forEach(r=>{if(r.querySelector('.rr-play'))return;const a=last[+r.dataset.k];if(!a||!ytId(a.video))return;
     const b=document.createElement('button');b.type='button';b.className='rr-play';b.dataset.p=r.dataset.k;b.setAttribute('aria-label','Écouter '+a.name);b.innerHTML=RRI.play;r.appendChild(b)});
 }
@@ -40,6 +46,7 @@ function rrDesign(){
   const box=$('sheetBox');
   if(box)new MutationObserver(()=>{if(box.querySelector('.rr-banner'))return;const big=box.querySelector(':scope>.big'),h=box.querySelector(':scope>h2');if(!big||!h)return;
     const ban=document.createElement('div');ban.className='rr-banner';box.insertBefore(ban,big);ban.append(big,h);
+    const tb=rrThumb(cur);if(tb){ban.classList.add('has-thumb');ban.appendChild(rrImg(tb,'rr-bthumb'))}
     const act=box.querySelector('.act');if(act&&cur&&ytId(cur.video)&&!$('rrRadio')){const a=cur,b=document.createElement('button');b.id='rrRadio';b.type='button';b.innerHTML='▶ Lancer sa radio';b.onclick=()=>{closeSheet();rrPlayFrom(a)};act.prepend(b)}
   }).observe(box,{childList:true});
   /* barre de navigation sur téléphone */

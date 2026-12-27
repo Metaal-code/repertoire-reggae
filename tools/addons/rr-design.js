@@ -44,6 +44,7 @@ function rrDesign(){
     if(t&&y&&!y.querySelector('.rr-thumb')){y.dataset.y=y.textContent.trim();y.appendChild(rrThumbEl(t,'rr-thumb'));r.classList.add('has-thumb')}});
   $('list').querySelectorAll('.row').forEach(r=>{if(r.querySelector('.rr-play'))return;const a=last[+r.dataset.k];if(!a||!ytId(a.video))return;
     const b=document.createElement('button');b.type='button';b.className='rr-play';b.dataset.p=r.dataset.k;b.setAttribute('aria-label','Écouter '+a.name);b.innerHTML=RRI.play;r.appendChild(b)});
+  try{rrHome()}catch(e){}
 }
 (()=>{
   const L=$('list');if(!L)return;

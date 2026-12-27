@@ -170,6 +170,12 @@ DJS = open(os.path.join(AD, 'rr-design.js'), encoding='utf-8').read()
 put_block('<style id="rr-design">\n', '</style>\n', DCSS, '</head>', 'design : styles', before=True)
 put_block('\n/* rr-design:start */\n', '/* rr-design:end */\n', DJS, "const rer=()=>{shown=150;render()};", 'design : code')
 
+# 9) platine, mosaïque, bac à vinyles, cartes à collectionner
+HCSS = open(os.path.join(AD, 'rr-home.css'), encoding='utf-8').read()
+HJS = open(os.path.join(AD, 'rr-home.js'), encoding='utf-8').read()
+put_block('<style id="rr-home">\n', '</style>\n', HCSS, '</head>', 'accueil : styles', before=True)
+put_block('\n/* rr-home:start */\n', '/* rr-home:end */\n', HJS, "/* rr-addons:end */\n", 'accueil : code')
+
 open(p, 'w', encoding='utf-8').write(h)
 print(f'{n0} -> {len(h)} caractères')
 print('\n'.join(' - ' + d for d in done))

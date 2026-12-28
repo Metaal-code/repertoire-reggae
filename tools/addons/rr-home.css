@@ -38,6 +38,7 @@ button.rr-tile{cursor:pointer;align-items:flex-start;justify-content:flex-start;
 button.rr-tile:hover{border-color:var(--goldi)}
 .rr-tile h3{margin:0 0 4px;font:700 12px "Work Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--goldi);display:flex;align-items:center;gap:7px}
 .rr-t-wide{grid-column:span 2}
+.rr-t-full{grid-column:1/-1}
 .rr-t-stats{background:var(--red);border-color:transparent;padding:14px}
 .rr-t-stats .rr-stats{margin:0;display:grid;grid-template-columns:1fr;gap:6px;height:100%}
 .rr-t-stats .rr-stats div{background:rgba(11,10,8,.22);border:0;min-width:0;padding:8px 12px;display:flex;align-items:baseline;gap:8px}

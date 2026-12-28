@@ -27,14 +27,11 @@ function rrBento(){
   const wrap=document.querySelector('.wrap');if(!wrap)return;
   if(!$('rrBento')){const b=document.createElement('section');b.className='rr-bento';b.id='rrBento';b.setAttribute('aria-label','En bref');
     b.innerHTML=`<div class="rr-tile rr-t-stats" id="rrTStats"></div>
-      <div class="rr-tile rr-t-new"><h3>Nouveautés</h3><div id="rrTNew"></div></div>
-      <div class="rr-tile rr-t-pays"><h3>Pays</h3><div id="rrTPays"></div></div>
       <button type="button" class="rr-tile rr-t-coll" id="rrTColl"></button>
+      <button type="button" class="rr-tile rr-t-wide rr-t-radio" id="rrTRadio"><h3>Radio en continu</h3><b>Tout écouter</b><span id="rrTRadioN"></span><em>▶ Lancer</em></button>
       <div class="rr-tile rr-t-wide rr-t-bu" id="rrTBu"><h3><i class="rr-dot"></i>Big up en direct</h3><div class="rr-bu-empty"><p>Pas de big up en ce moment : sois le premier !</p><button type="button" id="rrBuSend">Envoyer un big up</button></div></div>
       <div class="rr-tile rr-t-wide rr-t-don" id="rrTDon"></div>
-      <button type="button" class="rr-tile rr-t-frise" id="rrTFrise"><h3>Frise</h3><div class="rr-mini" id="rrTMini"></div></button>
-      <button type="button" class="rr-tile rr-t-radio" id="rrTRadio"><h3>Radio en continu</h3><b>Tout écouter</b><span id="rrTRadioN"></span><em>▶ Lancer</em></button>
-      <div class="rr-tile rr-t-wide rr-t-sel" id="rrTSel"><h3>Sélection du moment</h3></div>`;
+      <div class="rr-tile rr-t-full rr-t-sel" id="rrTSel"><h3>Sélection du moment</h3></div>`;
     wrap.before(b);
     const tk=$('ticker');if(tk)$('rrTSel').appendChild(tk);
     const dn=$('don');if(dn)$('rrTDon').appendChild(dn);
@@ -42,16 +39,10 @@ function rrBento(){
     if(!grabBu()){let n=0;const t=setInterval(()=>{if(grabBu()||++n>60)clearInterval(t)},1000)}
     $('rrTColl').onclick=rrOpenColl;
     $('rrBuSend').onclick=()=>{const b=document.querySelector('[data-go="m"]')||$('commBtn')||$('commLink');if(b)b.click()};
-    $('rrTFrise').onclick=()=>{const f=$('frise');if(f)scrollTo({top:f.getBoundingClientRect().top+scrollY-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
     $('rrTRadio').onclick=()=>{const p=$('playAll');if(p&&!p.disabled)p.click()};
     const st=$('rrStats');if(st)$('rrTStats').appendChild(st);}
   if(typeof SYNCED!=='undefined'&&!SYNCED)return;
   const A=all();
-  $('rrTNew').innerHTML=A.slice(-3).reverse().map(a=>`<button type="button" class="rr-li" data-n="${esc(a.name)}"><b>${esc(a.name)}</b><small>${esc([a.country,(a.genres||[])[0]&&glabel(a.genres[0])].filter(Boolean).join(' · '))}</small></button>`).join('');
-  const cc=rrCountryCounts(A).slice(0,4),tot=A.length||1;
-  $('rrTPays').innerHTML=cc.map(([n,c])=>`<div class="rr-bar"><span>${esc(n)}</span><span>${c}</span><i><i style="width:${(c/tot*100).toFixed(1)}%"></i></i></div>`).join('');
-  const dec={};A.forEach(a=>{if(a.year){const d=Math.max(1950,Math.floor(a.year/10)*10);dec[d]=(dec[d]||0)+1}});const ds=[1950,1960,1970,1980,1990,2000,2010,2020],mx=Math.max(1,...ds.map(d=>dec[d]||0));
-  $('rrTMini').innerHTML=ds.map((d,i)=>`<span><i style="height:${Math.max(4,(dec[d]||0)/mx*64)}px;background:${['#d7263d','#f2b705','#1f9d55'][i%3]}"></i><small>${String(d).slice(2)}</small></span>`).join('');
   const v=A.filter(a=>ytId(a.video)).length;$('rrTRadioN').textContent=`${rrFmt(v)} vidéos`;
   const n=Object.keys(RRH.cards).length;$('rrTColl').innerHTML=`<h3>Ma collection</h3><b>${n}</b><span>carte${n>1?'s':''} sur ${rrFmt(A.length)}</span><i class="rr-prog"><i style="width:${Math.min(100,n/(A.length||1)*100)}%"></i></i><em>Voir mes cartes →</em>`;
 }

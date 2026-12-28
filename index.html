@@ -643,7 +643,8 @@ header .tools .seg button[aria-pressed="true"]{background:var(--gold)!important;
 /* platine */
 body.rr-has-deck #medal{display:none!important}
 header{position:relative}
-.rr-deck{position:absolute;right:max(4vw,16px);top:50%;transform:translateY(-50%);width:clamp(230px,27vw,390px);z-index:2}
+.rr-deck{position:absolute;right:max(4vw,16px);top:clamp(20px,3vw,40px);width:clamp(250px,27vw,380px);z-index:2}
+@media(min-width:700px){body.rr-has-deck header.has-lion{min-height:calc(clamp(250px,27vw,380px) / 1.22 + 175px + clamp(20px,3vw,40px))}}
 .rr-plinth{position:relative;aspect-ratio:1.22/1;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
 .rr-platter{position:absolute;left:6.5%;top:8%;width:68%;aspect-ratio:1;border-radius:50%;background:#0b0a08;box-shadow:0 0 0 6px var(--chip)}
 .rr-disc{position:absolute;inset:3%;border-radius:50%;background:repeating-radial-gradient(circle,#0b0a08 0 2px,#1a1712 2px 4px)}
@@ -660,13 +661,16 @@ header{position:relative}
 .rr-speed{position:absolute;right:6%;bottom:8%;display:flex;flex-direction:column;gap:5px}
 .rr-speed span{font:800 12px "Work Sans",sans-serif;padding:5px 9px;border-radius:7px;border:1px solid var(--line);color:var(--mut);text-align:center}
 .rr-speed span.on{background:var(--gold);border-color:var(--gold);color:#14110c}
-.rr-now{position:absolute;left:-10%;bottom:-12%;max-width:72%;padding:10px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);box-shadow:0 14px 30px rgba(0,0,0,.35);display:grid;gap:2px}
+.rr-now{margin-top:12px;padding:10px 12px 10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 30px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px}
+.rr-now-t{display:grid;gap:1px;min-width:0;flex:1}
 .rr-now small{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--goldi)}
-.rr-now b{all:unset;cursor:pointer;font:400 22px/1.05 Anton,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr-now b{all:unset;cursor:pointer;font:400 21px/1.08 Anton,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr-now b:hover{color:var(--goldi)}.rr-now b:focus-visible{outline:2px solid var(--gold)}
 .rr-now span{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rr-now button{margin-top:6px;min-height:40px;border-radius:12px;border:0;background:var(--gold);color:#14110c;font-weight:700;font-size:14px;cursor:pointer}
+.rr-now em{font-style:normal;font-size:11px;color:var(--mut);opacity:.85}
+.rr-now button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--gold);color:#14110c;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.rr-deck.spin .rr-disc{animation:none}.rr-arm{transition:none}}
-@media(max-width:1280px){.rr-now{left:3%;bottom:3%;max-width:66%;padding:8px 10px}.rr-now b{font-size:18px}.rr-now span{display:none}.rr-now button{min-height:36px;font-size:13px}}
+@media(max-width:1280px){.rr-now{flex-direction:column;align-items:stretch}.rr-now button{width:100%}}
 @media(max-width:699px){
   .rr-deck{top:14px;transform:translateX(50%);right:50%;width:170px}
   .rr-now{display:none}
@@ -1467,7 +1471,20 @@ function rrSaveCards(){try{localStorage.setItem('rr-cards',JSON.stringify(RRH.ca
 function rrRarity(a){const y=a&&a.year||0;if(y&&y<1970)return{k:'pionnier',l:'Pionnier',c:'#1f9d55'};if(y&&y<1990)return{k:'legende',l:'Légende',c:'#f2b705'};if(y>=2010)return{k:'vague',l:'Nouvelle vague',c:'#d7263d'};return{k:'classique',l:'Classique',c:'#f3ecd9'}}
 function rrPlayQueue(q,i){q=q.filter(x=>ytId(x.video));if(!q.length)return;i=Math.max(0,Math.min(q.length-1,i));
   try{RP.q=q;RP.startedAt=Date.now();rpEl().hidden=false;rpEl().classList.remove('min');rpMusicOff();setTimeout(rpMusicOff,600);setTimeout(rpMusicOff,1500);rpLoad(i)}catch(e){}}
-function rrDayArtist(){const A=all().filter(a=>ytId(a.video));if(!A.length)return null;A.sort((x,y)=>x.name.localeCompare(y.name,'fr'));const d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();return A[rrHash(key)%A.length]}
+/* artiste du jour : rotation quotidienne (minuit, heure locale), en alternant les familles de genres,
+   sans répétition avant d'avoir fait le tour de tous les artistes qui ont une vidéo */
+const RR_FAM={ska:'ska',rocksteady:'ska',early:'ska',twotone:'ska',skinhead:'ska',roots:'roots',nyabinghi:'roots',dub:'dub',poetry:'dub',lovers:'lovers',deejay:'dancehall',dancehall:'dancehall',ragga:'dancehall',fusion:'fusion'};
+const RR_FAMS=['roots','dancehall','ska','dub','lovers','fusion'];
+let RR_SEQ=null,RR_SEQN=-1;
+function rrDaySeq(){const A=all().filter(a=>ytId(a.video));if(RR_SEQ&&RR_SEQN===A.length)return RR_SEQ;
+  const g={};RR_FAMS.forEach(f=>g[f]=[]);
+  A.forEach(a=>{const f=RR_FAM[(a.genres||[])[0]]||'roots';(g[f]||g.roots).push(a)});
+  RR_FAMS.forEach(f=>g[f].sort((x,y)=>(rrHash('jour:'+x.name)-rrHash('jour:'+y.name))||x.name.localeCompare(y.name)));
+  const seq=[];let left=true;for(let r=0;left;r++){left=false;RR_FAMS.forEach(f=>{if(r<g[f].length){seq.push(g[f][r]);left=true}})}
+  RR_SEQ=seq;RR_SEQN=A.length;return seq}
+function rrDayIndex(d){d=d||new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,28))/864e5)}
+function rrDayArtist(){const q=rrDaySeq();if(!q.length)return null;const i=((rrDayIndex()%q.length)+q.length)%q.length;return q[i]}
+function rrNextIn(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),ms=m-n,h=Math.floor(ms/36e5),mn=Math.floor(ms%36e5/6e4);return h?`${h} h ${String(mn).padStart(2,'0')}`:`${mn} min`}
 function rrMeta(a){return [a.country,a.year?String(a.year):'',(a.genres||[]).slice(0,2).map(glabel).join(', ')].filter(Boolean).join(' · ')}
 function rrCountryCounts(A){const m={};A.forEach(a=>{if(a.country)m[a.country]=(m[a.country]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function rrCardHTML(a){const r=rrRarity(a);return `<div class="rr-card" style="--rim:${r.c}"><div class="rr-card-in"><div class="rr-card-top"><span>${r.l}</span></div><div class="rr-card-art">${rrArtHTML(a)}</div><b>${esc(a.name)}</b><small>${esc(rrMeta(a))}</small></div></div>`}
@@ -1477,12 +1494,12 @@ function rrDeck(){
   const hd=document.querySelector('header');if(!hd)return;
   if(!$('rrDeck')){const md=$('medal');const d=document.createElement('div');d.className='rr-deck';d.id='rrDeck';
     d.innerHTML=`<div class="rr-plinth"><div class="rr-platter"><div class="rr-disc"><div class="rr-lab">${md&&md.src?`<img src="${md.src}" alt="">`:''}</div><i class="rr-hole"></i></div></div><div class="rr-pivot"></div><div class="rr-arm"></div><div class="rr-speed"><span class="on">33</span><span>45</span></div></div>
-      <div class="rr-now" id="rrNow"><small>Sur la platine aujourd'hui</small><b id="rrNowName">…</b><span id="rrNowMeta"></span><button type="button" id="rrNeedle">▶ Poser l'aiguille</button></div>`;
+      <div class="rr-now" id="rrNow"><div class="rr-now-t"><small>Sur la platine aujourd'hui</small><b id="rrNowName">…</b><span id="rrNowMeta"></span><em id="rrNowNext"></em></div><button type="button" id="rrNeedle">▶ Poser l'aiguille</button></div>`;
     hd.appendChild(d);document.body.classList.add('rr-has-deck');
     $('rrNeedle').onclick=()=>{const a=RRH.day;if(a){const q=all().filter(x=>ytId(x.video)&&x!==a);rrPlayQueue([a,...q.sort(()=>0)],0)}};
     $('rrNowName').onclick=()=>{if(RRH.day)openSheet(RRH.day)};}
   if(typeof SYNCED!=='undefined'&&!SYNCED)return;
-  const a=rrDayArtist();if(!a)return;RRH.day=a;$('rrNowName').textContent=a.name;$('rrNowMeta').textContent=rrMeta(a);
+  const a=rrDayArtist();if(!a)return;RRH.day=a;$('rrNowName').textContent=a.name;$('rrNowMeta').textContent=rrMeta(a);$('rrNowNext').textContent='Prochain artiste dans '+rrNextIn();
 }
 /* ---------- mosaïque ---------- */
 function rrBento(){
@@ -1549,7 +1566,10 @@ function rrOpenColl(){
   $('rrColl').classList.add('open');setTimeout(()=>{try{$('rrCollT').focus()}catch(e){}},30);
 }
 function rrEarn(a){if(!a||RRH.cards[a.name])return;RRH.cards[a.name]=Date.now();rrSaveCards();const r=rrRarity(a);toast(`🃏 Nouvelle carte : ${a.name} (${r.l})`);try{rrBento()}catch(e){}}
+let RR_LASTDAY=rrDayIndex();
 function rrTick(){let playing=false;
+  const di=rrDayIndex();if(di!==RR_LASTDAY){RR_LASTDAY=di;try{rrDeck()}catch(e){}}
+  if(new Date().getSeconds()===0&&$('rrNowNext'))$('rrNowNext').textContent='Prochain artiste dans '+rrNextIn();
   try{const pl=$('player');if(pl&&pl.classList.contains('on'))playing=true}catch(e){}
   try{if(RP.yt&&RP.ready&&!rpEl().hidden&&RP.yt.getPlayerState&&RP.yt.getPlayerState()===1){playing=true;const a=RP.q[RP.i];if(a){RRH.sec[a.name]=(RRH.sec[a.name]||0)+1;if(RRH.sec[a.name]>=20)rrEarn(a)}}}catch(e){}
   const d=$('rrDeck');if(d)d.classList.toggle('spin',playing);}

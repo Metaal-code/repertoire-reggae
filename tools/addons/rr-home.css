@@ -2,7 +2,8 @@
 /* platine */
 body.rr-has-deck #medal{display:none!important}
 header{position:relative}
-.rr-deck{position:absolute;right:max(4vw,16px);top:50%;transform:translateY(-50%);width:clamp(230px,27vw,390px);z-index:2}
+.rr-deck{position:absolute;right:max(4vw,16px);top:clamp(20px,3vw,40px);width:clamp(250px,27vw,380px);z-index:2}
+@media(min-width:700px){body.rr-has-deck header.has-lion{min-height:calc(clamp(250px,27vw,380px) / 1.22 + 175px + clamp(20px,3vw,40px))}}
 .rr-plinth{position:relative;aspect-ratio:1.22/1;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
 .rr-platter{position:absolute;left:6.5%;top:8%;width:68%;aspect-ratio:1;border-radius:50%;background:#0b0a08;box-shadow:0 0 0 6px var(--chip)}
 .rr-disc{position:absolute;inset:3%;border-radius:50%;background:repeating-radial-gradient(circle,#0b0a08 0 2px,#1a1712 2px 4px)}
@@ -19,13 +20,16 @@ header{position:relative}
 .rr-speed{position:absolute;right:6%;bottom:8%;display:flex;flex-direction:column;gap:5px}
 .rr-speed span{font:800 12px "Work Sans",sans-serif;padding:5px 9px;border-radius:7px;border:1px solid var(--line);color:var(--mut);text-align:center}
 .rr-speed span.on{background:var(--gold);border-color:var(--gold);color:#14110c}
-.rr-now{position:absolute;left:-10%;bottom:-12%;max-width:72%;padding:10px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);box-shadow:0 14px 30px rgba(0,0,0,.35);display:grid;gap:2px}
+.rr-now{margin-top:12px;padding:10px 12px 10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 30px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px}
+.rr-now-t{display:grid;gap:1px;min-width:0;flex:1}
 .rr-now small{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--goldi)}
-.rr-now b{all:unset;cursor:pointer;font:400 22px/1.05 Anton,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr-now b{all:unset;cursor:pointer;font:400 21px/1.08 Anton,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr-now b:hover{color:var(--goldi)}.rr-now b:focus-visible{outline:2px solid var(--gold)}
 .rr-now span{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rr-now button{margin-top:6px;min-height:40px;border-radius:12px;border:0;background:var(--gold);color:#14110c;font-weight:700;font-size:14px;cursor:pointer}
+.rr-now em{font-style:normal;font-size:11px;color:var(--mut);opacity:.85}
+.rr-now button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--gold);color:#14110c;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.rr-deck.spin .rr-disc{animation:none}.rr-arm{transition:none}}
-@media(max-width:1280px){.rr-now{left:3%;bottom:3%;max-width:66%;padding:8px 10px}.rr-now b{font-size:18px}.rr-now span{display:none}.rr-now button{min-height:36px;font-size:13px}}
+@media(max-width:1280px){.rr-now{flex-direction:column;align-items:stretch}.rr-now button{width:100%}}
 @media(max-width:699px){
   .rr-deck{top:14px;transform:translateX(50%);right:50%;width:170px}
   .rr-now{display:none}

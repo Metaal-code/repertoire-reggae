@@ -8,8 +8,9 @@ header{position:relative}
 .rr-platter{position:absolute;left:6.5%;top:8%;width:68%;aspect-ratio:1;border-radius:50%;background:#0b0a08;box-shadow:0 0 0 6px var(--chip)}
 .rr-disc{position:absolute;inset:3%;border-radius:50%;background:repeating-radial-gradient(circle,#0b0a08 0 2px,#1a1712 2px 4px)}
 .rr-disc::after{content:"";position:absolute;inset:14%;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 40deg,rgba(255,255,255,.07) 60deg,transparent 80deg,transparent 220deg,rgba(255,255,255,.05) 240deg,transparent 260deg);pointer-events:none}
-.rr-lab{position:absolute;inset:31%;border-radius:50%;overflow:hidden;background:conic-gradient(#d7263d 0 120deg,#f2b705 0 240deg,#1f9d55 0);box-shadow:0 0 0 3px #d7263d,0 0 0 6px #f2b705,0 0 0 9px #1f9d55}
-.rr-lab img{width:100%;height:100%;object-fit:cover;display:block}
+.rr-lab{position:absolute;inset:27%;border-radius:50%;overflow:hidden;background:#1f9d55;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.06)}
+.rr-lab svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rr-lab img{position:absolute;left:24%;top:24%;width:52%;height:52%;object-fit:cover;border-radius:50%;display:block}
 .rr-hole{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#0b0a08;box-shadow:0 0 0 2px #f3ecd9}
 .rr-deck.spin .rr-disc{animation:rrspin 1.8s linear infinite}
 @keyframes rrspin{to{transform:rotate(360deg)}}

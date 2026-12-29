@@ -23,17 +23,30 @@ function rrMeta(a){return [a.country,a.year?String(a.year):'',(a.genres||[]).sli
 function rrCountryCounts(A){const m={};A.forEach(a=>{if(a.country)m[a.country]=(m[a.country]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function rrCardHTML(a){const r=rrRarity(a);return `<div class="rr-card" style="--rim:${r.c}"><div class="rr-card-in"><div class="rr-card-top"><span>${r.l}</span></div><div class="rr-card-art">${rrArtHTML(a)}</div><b>${esc(a.name)}</b><small>${esc(rrMeta(a))}</small></div></div>`}
 function rrArtHTML(a){const t=rrThumb(a);if(t&&t.kind==='photo')return `<img src="${esc(t.src)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${esc(t.alt||'')}'">`;return rrWaveSVG(a.name,'')}
+/* macaron personnalisé : couleurs de la famille de genre, nom de l'artiste imprimé en arc, photo ou onde au centre */
+const RR_LABC={roots:['#1f9d55','#f3ecd9','#f2b705'],dancehall:['#d7263d','#f3ecd9','#f2b705'],ska:['#f3ecd9','#14110c','#d7263d'],dub:['#14110c','#f2b705','#d7263d'],lovers:['#f2b705','#14110c','#d7263d'],fusion:['#2b2620','#f3ecd9','#1f9d55']};
+function rrLabelHTML(a){const fam=RR_FAM[(a.genres||[])[0]]||'roots',[bg,ink,acc]=RR_LABC[fam]||RR_LABC.roots;
+  const nm=String(a.name||'').toUpperCase(),fs=Math.max(6.5,Math.min(11.5,190/Math.max(nm.length,1))),
+    low=['FACE A','33⅓ TR/MIN',a.year?String(a.year):'',a.country?String(a.country).toUpperCase():''].filter(Boolean).join(' · '),
+    t=rrThumb(a),photo=t&&t.kind==='photo';
+  let mid='';if(!photo){const n=15,b=rrWaveBars(a.name,n),cols=['#d7263d','#f2b705','#1f9d55'];
+    mid=b.map((h,i)=>{const hh=4+h*14,x=31+i*2.6;return `<rect x="${x.toFixed(1)}" y="${(50-hh/2).toFixed(1)}" width="1.7" height="${hh.toFixed(1)}" rx=".8" fill="${bg==='#1f9d55'||bg==='#d7263d'||bg==='#f2b705'?ink:cols[i%3]}"/>`}).join('')}
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="rrLabTop" d="M14,50 A36,36 0 0 1 86,50"/><path id="rrLabBot" d="M10,50 A40,40 0 0 0 90,50"/></defs>
+    <circle cx="50" cy="50" r="50" fill="${bg}"/><circle cx="50" cy="50" r="46.5" fill="none" stroke="${acc}" stroke-width="1.2"/><circle cx="50" cy="50" r="${photo?27:25}" fill="none" stroke="${ink}" stroke-opacity=".35" stroke-width=".6"/>
+    <text font-family="Anton,Impact,sans-serif" font-size="${fs.toFixed(1)}" fill="${ink}" letter-spacing=".6" text-anchor="middle"><textPath href="#rrLabTop" startOffset="50%">${esc(nm)}</textPath></text>
+    <text font-family="'Work Sans',sans-serif" font-weight="700" font-size="4.6" fill="${ink}" fill-opacity=".8" letter-spacing=".5" text-anchor="middle"><textPath href="#rrLabBot" startOffset="50%">${esc(low)}</textPath></text>
+    ${mid}</svg>${photo?`<img src="${esc(t.src)}" alt="" onerror="this.onerror=null;this.src='${esc(t.alt||'')}'">`:''}`}
 /* ---------- platine ---------- */
 function rrDeck(){
   const hd=document.querySelector('header');if(!hd)return;
   if(!$('rrDeck')){const md=$('medal');const d=document.createElement('div');d.className='rr-deck';d.id='rrDeck';
-    d.innerHTML=`<div class="rr-plinth"><div class="rr-platter"><div class="rr-disc"><div class="rr-lab">${md&&md.src?`<img src="${md.src}" alt="">`:''}</div><i class="rr-hole"></i></div></div><div class="rr-pivot"></div><div class="rr-arm"></div><div class="rr-speed"><span class="on">33</span><span>45</span></div></div>
+    d.innerHTML=`<div class="rr-plinth"><div class="rr-platter"><div class="rr-disc"><div class="rr-lab" id="rrLab"></div><i class="rr-hole"></i></div></div><div class="rr-pivot"></div><div class="rr-arm"></div><div class="rr-speed"><span class="on">33</span><span>45</span></div></div>
       <div class="rr-now" id="rrNow"><div class="rr-now-t"><small>Sur la platine aujourd'hui</small><b id="rrNowName">…</b><span id="rrNowMeta"></span><em id="rrNowNext"></em></div><button type="button" id="rrNeedle">▶ Poser l'aiguille</button></div>`;
     hd.appendChild(d);document.body.classList.add('rr-has-deck');
     $('rrNeedle').onclick=()=>{const a=RRH.day;if(a){const q=all().filter(x=>ytId(x.video)&&x!==a);rrPlayQueue([a,...q.sort(()=>0)],0)}};
     $('rrNowName').onclick=()=>{if(RRH.day)openSheet(RRH.day)};}
   if(typeof SYNCED!=='undefined'&&!SYNCED)return;
-  const a=rrDayArtist();if(!a)return;RRH.day=a;$('rrNowName').textContent=a.name;$('rrNowMeta').textContent=rrMeta(a);$('rrNowNext').textContent='Prochain artiste dans '+rrNextIn();
+  const a=rrDayArtist();if(!a)return;RRH.day=a;if(RRH.labFor!==a.name){RRH.labFor=a.name;$('rrLab').innerHTML=rrLabelHTML(a);$('rrLab').title='Macaron : '+a.name}$('rrNowName').textContent=a.name;$('rrNowMeta').textContent=rrMeta(a);$('rrNowNext').textContent='Prochain artiste dans '+rrNextIn();
 }
 /* ---------- mosaïque ---------- */
 function rrBento(){

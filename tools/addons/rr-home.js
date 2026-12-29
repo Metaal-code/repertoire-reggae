@@ -7,7 +7,7 @@ function rrPlayQueue(q,i){q=q.filter(x=>ytId(x.video));if(!q.length)return;i=Mat
   try{RP.src=RRH.nextSrc||'radio';RRH.nextSrc=null;RP.q=q;RP.startedAt=Date.now();rpEl().hidden=false;rpEl().classList.remove('min');rpMusicOff();setTimeout(rpMusicOff,600);setTimeout(rpMusicOff,1500);rpLoad(i)}catch(e){}}
 /* artiste du jour : rotation quotidienne (minuit, heure locale), en alternant les familles de genres,
    sans répétition avant d'avoir fait le tour de tous les artistes qui ont une vidéo */
-const RR_FAM={ska:'ska',rocksteady:'ska',early:'ska',twotone:'ska',skinhead:'ska',roots:'roots',nyabinghi:'roots',dub:'dub',poetry:'dub',lovers:'lovers',deejay:'dancehall',dancehall:'dancehall',ragga:'dancehall',fusion:'fusion'};
+const RR_FAM={ska:'ska',rocksteady:'ska',early:'ska',twotone:'ska',skinhead:'ska',roots:'roots',nyabinghi:'roots',dub:'dub',poetry:'dub',lovers:'lovers',deejay:'dancehall',dancehall:'dancehall',ragga:'dancehall',fusion:'fusion',seggae:'roots'};
 const RR_FAMS=['roots','dancehall','ska','dub','lovers','fusion'];
 let RR_SEQ=null,RR_SEQN=-1;
 function rrDaySeq(){const A=all().filter(a=>ytId(a.video));if(RR_SEQ&&RR_SEQN===A.length)return RR_SEQ;

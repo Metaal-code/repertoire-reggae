@@ -176,6 +176,10 @@ sub_once("const sb=sbLib.createClient(LIVE.url,LIVE.key,{auth:{persistSession:tr
 sub_once("function rpStart(){", "function rpStart(){RP.src='radio';", 'écoutes : source radio')
 sub_once('embed/${id}?rel=0"', 'embed/${id}?rel=0&enablejsapi=1"', 'écoutes : vidéos des fiches')
 
+# 11) style seggae (séga mauricien + reggae)
+sub_once("fusion:'reggae fusion',", "fusion:'reggae fusion',seggae:'seggae',", 'seggae : style')
+sub_once(" {t:'Revival roots',", " {t:'Seggae',y:'dès 1985',g:'seggae',d:1980,x:'Le séga mauricien rencontre le reggae : né à l’île Maurice avec Kaya, il gagne La Réunion et tout l’océan Indien.'},\n {t:'Revival roots',", 'seggae : époque')
+
 # 9) platine, mosaïque, bac à vinyles, cartes à collectionner
 HCSS = open(os.path.join(AD, 'rr-home.css'), encoding='utf-8').read()
 HJS = open(os.path.join(AD, 'rr-home.js'), encoding='utf-8').read()

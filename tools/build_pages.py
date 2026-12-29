@@ -13,7 +13,7 @@ SB = 'https://rbegvatxwehzkiuwrjpx.supabase.co/rest/v1/site_data?select=key,valu
 SBKEY = 'sb_publishable_HS826C4typisKX_efKgr6g_NhxkaLDB'
 GEN = {'ska': 'ska', 'rocksteady': 'rocksteady', 'early': 'early reggae', 'roots': 'roots reggae', 'dub': 'dub',
        'lovers': 'lovers rock', 'deejay': 'deejay / toasting', 'dancehall': 'dancehall', 'ragga': 'ragga',
-       'fusion': 'reggae fusion', 'poetry': 'dub poetry', 'twotone': '2-tone', 'skinhead': 'skinhead reggae',
+       'fusion': 'reggae fusion', 'seggae': 'seggae', 'poetry': 'dub poetry', 'twotone': '2-tone', 'skinhead': 'skinhead reggae',
        'nyabinghi': 'nyabinghi'}
 REV = {v: k for k, v in GEN.items()}
 E = lambda s: html.escape(str(s if s is not None else ''), quote=True)

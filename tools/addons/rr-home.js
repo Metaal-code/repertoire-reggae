@@ -78,8 +78,8 @@ function rrTabs(){
   const hd=document.querySelector('header');if(!hd||$('rrTabs'))return;
   const n=document.createElement('nav');n.id='rrTabs';n.className='rr-tabsbar';n.setAttribute('aria-label','Sections du site');
   n.innerHTML=`<div class="rr-tabs-in" role="tablist">${RR_TABS.map(([k,i,l])=>`<button type="button" role="tab" id="rrTab-${k}" data-t="${k}" aria-selected="${k==='rep'}" aria-controls="${k==='rep'?'rrRep':'rrPane'}"><span aria-hidden="true">${i}</span>${l}</button>`).join('')}</div>`;
-  hd.after(n);
-  const pane=document.createElement('section');pane.id='rrPane';pane.className='rr-pane';pane.setAttribute('role','tabpanel');pane.hidden=true;n.after(pane);
+  hd.before(n);
+  const pane=document.createElement('section');pane.id='rrPane';pane.className='rr-pane';pane.setAttribute('role','tabpanel');pane.hidden=true;hd.after(pane);
   document.body.classList.add('rr-has-tabs');RRH.tab='rep';
   n.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)rrTab(b.dataset.t)});
   n.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ks=RR_TABS.map(t=>t[0]);let i=ks.indexOf(RRH.tab)+(e.key==='ArrowRight'?1:-1);i=(i+ks.length)%ks.length;rrTab(ks[i]);$('rrTab-'+ks[i]).focus();e.preventDefault()});
@@ -91,8 +91,10 @@ function rrTab(k,focusId,quiet){
   const pane=$('rrPane');pane.hidden=k==='rep';pane.setAttribute('aria-labelledby','rrTab-'+k);
   if(k==='jeux')rrPaneJeux();else if(k==='app')rrPaneApp();else if(k==='comm')rrPaneComm();else if(k==='about')rrPaneAbout();
   if(quiet)return;
-  const t=focusId&&$(focusId)||$('rrTabs');const sm=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
-  scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-(focusId?70:0)),behavior:sm});
+  const sm=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+  if(k==='rep'){scrollTo({top:0,behavior:sm});return}
+  const t=focusId&&$(focusId)||pane,bar=$('rrTabs').offsetHeight;
+  scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-bar-12),behavior:sm});
 }
 const rrClick=id=>{const b=$(id);if(b){b.hidden=false;b.click()}};
 function rrPaneHead(sm,h,p){return `<div class="rr-pane-h"><small>${sm}</small><h2>${h}</h2><p>${p}</p></div>`}

@@ -90,14 +90,14 @@ button.rr-tile:hover{border-color:var(--goldi)}
 
 /* onglets */
 body.rr-has-tabs #aboutBtn,body.rr-has-tabs #installBtn,body.rr-has-tabs #snakeBtn,body.rr-has-tabs #commBtn{display:none!important}
-.rr-tabsbar{position:sticky;top:0;z-index:15;margin:0 0 16px;padding:10px max(4vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.rr-tabsbar{position:sticky;top:0;z-index:15;margin:0;padding:10px max(4vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .rr-tabs-in{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.rr-tabs-in::-webkit-scrollbar{display:none}
 .rr-tabsbar button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Work Sans",sans-serif;cursor:pointer;white-space:nowrap}
 .rr-tabsbar button:hover{border-color:var(--gold)}
 .rr-tabsbar button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#14110c}
 .rr-tabsbar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 body[data-rr-tab]:not([data-rr-tab="rep"]) #rrBento,body[data-rr-tab]:not([data-rr-tab="rep"]) .wrap{display:none!important}
-.rr-pane{margin:0 max(4vw,16px) 40px;min-height:50vh}
+.rr-pane{margin:16px max(4vw,16px) 40px;min-height:50vh}
 .rr-pane-h{margin:6px 0 18px;border-bottom:6px solid var(--gold);padding-bottom:12px}
 .rr-pane-h small{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--goldi)}
 .rr-pane-h h2{margin:2px 0 6px;font:400 clamp(30px,4vw,44px)/1 Anton,sans-serif;color:var(--ink)}
@@ -120,3 +120,4 @@ body[data-rr-tab]:not([data-rr-tab="rep"]) #rrBento,body[data-rr-tab]:not([data-
 @media(max-width:900px){.rr-pane-grid,.rr-pane-grid.rr-pg3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:699px){.rr-tabsbar{padding:8px 12px}.rr-tabsbar button{min-height:42px;padding:0 14px;font-size:14px}.rr-pane{margin:0 12px 90px}}
 .rr-empty{color:var(--mut);text-align:center;margin:auto;grid-column:1/-1;padding:20px}
+body.rr-has-tabs #rrBento{margin-top:16px}

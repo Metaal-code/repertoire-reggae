@@ -1,4 +1,4 @@
-/* rr-home : platine (artiste du jour), mosaïque d'accueil, bac à vinyles, cartes à collectionner */
+/* rr-home : platine (artiste du jour), mosaïque d'accueil, onglets (jeux, application, communauté, à propos), cartes à collectionner */
 const RRH={day:null,bac:{g:'roots',i:0,list:[]},cards:{},sec:{},cur:null};
 try{RRH.cards=JSON.parse(localStorage.getItem('rr-cards')||'{}')||{}}catch(e){RRH.cards={}}
 function rrSaveCards(){try{localStorage.setItem('rr-cards',JSON.stringify(RRH.cards))}catch(e){}}
@@ -63,7 +63,7 @@ function rrBento(){
     const dn=$('don');if(dn)$('rrTDon').appendChild(dn);
     const grabBu=()=>{const bu=$('bigup');if(bu&&bu.parentNode!==$('rrTBu')){$('rrTBu').appendChild(bu);return true}return false};
     if(!grabBu()){let n=0;const t=setInterval(()=>{if(grabBu()||++n>60)clearInterval(t)},1000)}
-    $('rrTColl').onclick=rrOpenColl;
+    $('rrTColl').onclick=()=>rrTab('jeux','rrPColl');
     $('rrBuSend').onclick=()=>{const b=document.querySelector('[data-go="m"]')||$('commBtn')||$('commLink');if(b)b.click()};
     $('rrTRadio').onclick=()=>{const p=$('playAll');if(p&&!p.disabled)p.click()};
     const st=$('rrStats');if(st)$('rrTStats').appendChild(st);}
@@ -72,32 +72,68 @@ function rrBento(){
   const v=A.filter(a=>ytId(a.video)).length;$('rrTRadioN').textContent=`${rrFmt(v)} vidéos`;
   const n=Object.keys(RRH.cards).length;$('rrTColl').innerHTML=`<h3>Ma collection</h3><b>${n}</b><span>carte${n>1?'s':''} sur ${rrFmt(A.length)}</span><i class="rr-prog"><i style="width:${Math.min(100,n/(A.length||1)*100)}%"></i></i><em>Voir mes cartes →</em>`;
 }
-/* ---------- bac à vinyles ---------- */
-function rrBac(){
-  const list=$('list');if(!list)return;
-  if(!$('rrBac')){const s=document.createElement('section');s.className='rr-bac';s.id='rrBac';s.setAttribute('aria-label','Bac à vinyles');
-    s.innerHTML=`<div class="rr-bac-h"><div><small>Digging</small><h2>Fouille dans le bac</h2></div><div class="rr-tabs" role="tablist" aria-label="Bacs">${[['roots','Roots'],['dub','Dub'],['ska','Ska'],['lovers','Lovers'],['dancehall','Dancehall']].map(([g,l])=>`<button type="button" role="tab" data-g="${g}">${l}</button>`).join('')}</div></div>
-      <div class="rr-bac-row" id="rrBacRow" tabindex="0" aria-label="Pochettes : flèches gauche et droite pour fouiller"></div>
-      <div class="rr-bac-foot"><button type="button" class="rr-nav" id="rrBacPrev" aria-label="Pochette précédente">‹</button><button type="button" class="rr-bac-ti" id="rrBacTi"><b id="rrBacName"></b><small id="rrBacMeta"></small></button><button type="button" class="rr-bac-play" id="rrBacPlay" aria-label="Écouter">${RRI.play}</button><button type="button" class="rr-nav" id="rrBacNext" aria-label="Pochette suivante">›</button></div>`;
-    const cnt=document.querySelector('.count');(cnt||list).before(s);
-    const go=d=>{const B=RRH.bac;if(!B.list.length)return;B.i=(B.i+d+B.list.length)%B.list.length;rrBacDraw()};
-    $('rrBacPrev').onclick=()=>go(-1);$('rrBacNext').onclick=()=>go(1);
-    $('rrBacRow').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
-    $('rrBacRow').addEventListener('click',e=>{const sl=e.target.closest('[data-o]');if(sl)go(+sl.dataset.o)});
-    let x0=null;$('rrBacRow').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('rrBacRow').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(dx<0?1:-1);x0=null});
-    s.querySelector('.rr-tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;RRH.bac.g=b.dataset.g;RRH.bac.i=0;RRH.bac.list=[];rrBac()});
-    $('rrBacPlay').onclick=()=>{const B=RRH.bac;if(B.list.length)rrPlayQueue(B.list.slice(B.i).concat(B.list.slice(0,B.i)),0)};
-    $('rrBacTi').onclick=()=>{const a=RRH.bac.list[RRH.bac.i];if(a)openSheet(a)};}
-  if(typeof SYNCED!=='undefined'&&!SYNCED)return;
-  const B=RRH.bac;$('rrBac').querySelectorAll('.rr-tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.g===B.g)));
-  if(!B.list.length){const d=new Date(),seed=rrHash(B.g+d.getFullYear()+d.getMonth()+d.getDate());
-    B.list=all().filter(a=>ytId(a.video)&&(a.genres||[]).includes(B.g)).sort((x,y)=>(rrHash(x.name)^seed)-(rrHash(y.name)^seed));B.i=0}
-  rrBacDraw();
+/* ---------- onglets ---------- */
+const RR_TABS=[['rep','🎵','Répertoire'],['jeux','🎮','Jeux'],['app','📲','Application'],['comm','💬','Communauté'],['about','ℹ️','À propos']];
+function rrTabs(){
+  const hd=document.querySelector('header');if(!hd||$('rrTabs'))return;
+  const n=document.createElement('nav');n.id='rrTabs';n.className='rr-tabsbar';n.setAttribute('aria-label','Sections du site');
+  n.innerHTML=`<div class="rr-tabs-in" role="tablist">${RR_TABS.map(([k,i,l])=>`<button type="button" role="tab" id="rrTab-${k}" data-t="${k}" aria-selected="${k==='rep'}" aria-controls="${k==='rep'?'rrRep':'rrPane'}"><span aria-hidden="true">${i}</span>${l}</button>`).join('')}</div>`;
+  hd.after(n);
+  const pane=document.createElement('section');pane.id='rrPane';pane.className='rr-pane';pane.setAttribute('role','tabpanel');pane.hidden=true;n.after(pane);
+  document.body.classList.add('rr-has-tabs');RRH.tab='rep';
+  n.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)rrTab(b.dataset.t)});
+  n.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ks=RR_TABS.map(t=>t[0]);let i=ks.indexOf(RRH.tab)+(e.key==='ArrowRight'?1:-1);i=(i+ks.length)%ks.length;rrTab(ks[i]);$('rrTab-'+ks[i]).focus();e.preventDefault()});
+  const nav=$('rrNav');if(nav)nav.addEventListener('click',e=>{if(e.target.closest('button')&&RRH.tab!=='rep')rrTab('rep',null,true)},true);
 }
-function rrBacDraw(){const B=RRH.bac,row=$('rrBacRow');if(!row)return;if(!B.list.length){row.innerHTML='<p class="rr-empty">Ce bac est vide pour le moment.</p>';$('rrBacName').textContent='';$('rrBacMeta').textContent='';return}
-  const n=B.list.length,offs=innerWidth<700?[-1,0,1]:[-3,-2,-1,0,1,2,3];
-  row.innerHTML=offs.map(o=>{const a=B.list[(B.i+o+n*7)%n];return `<div class="rr-sleeve" data-o="${o}" style="--o:${Math.abs(o)}" aria-hidden="${o!==0}">${rrArtHTML(a)}</div>`}).join('');
-  const a=B.list[B.i];$('rrBacName').textContent=a.name;$('rrBacMeta').textContent=rrMeta(a)+` · ${B.i+1}/${n}`;$('rrBacPlay').setAttribute('aria-label','Écouter '+a.name);}
+function rrTab(k,focusId,quiet){
+  RRH.tab=k;document.body.dataset.rrTab=k;
+  document.querySelectorAll('#rrTabs [data-t]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.t===k));b.tabIndex=b.dataset.t===k?0:-1});
+  const pane=$('rrPane');pane.hidden=k==='rep';pane.setAttribute('aria-labelledby','rrTab-'+k);
+  if(k==='jeux')rrPaneJeux();else if(k==='app')rrPaneApp();else if(k==='comm')rrPaneComm();else if(k==='about')rrPaneAbout();
+  if(quiet)return;
+  const t=focusId&&$(focusId)||$('rrTabs');const sm=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+  scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-(focusId?70:0)),behavior:sm});
+}
+const rrClick=id=>{const b=$(id);if(b){b.hidden=false;b.click()}};
+function rrPaneHead(sm,h,p){return `<div class="rr-pane-h"><small>${sm}</small><h2>${h}</h2><p>${p}</p></div>`}
+function rrPaneJeux(){
+  const A=all(),own=A.filter(a=>RRH.cards[a.name]).sort((x,y)=>RRH.cards[y.name]-RRH.cards[x.name]);
+  const by={};own.forEach(a=>{const k=rrRarity(a).l;by[k]=(by[k]||0)+1});const pc=A.length?Math.round(own.length/A.length*1000)/10:0;
+  $('rrPane').innerHTML=rrPaneHead('Jouer','Jeux','Deux façons de s’amuser avec le répertoire : un jeu d’arcade et une collection de cartes qui se remplit en écoutant.')+
+   `<div class="rr-pane-grid">
+     <article class="rr-pcard rr-pc-snake"><div class="rr-pc-ico" aria-hidden="true">🐍</div><h3>Snake Reggae</h3><p>Le jeu du serpent aux couleurs du reggae : guide-le, grandis sans te mordre la queue et bats ton record.</p><button type="button" class="rr-pbtn" id="rrPSnake">▶ Jouer</button></article>
+     <article class="rr-pcard rr-pc-coll" id="rrPColl"><div class="rr-pc-ico" aria-hidden="true">🃏</div><h3>Cartes à collectionner</h3><p>Écoute un artiste avec le lecteur pendant au moins 20 secondes pour gagner sa carte. Ta collection reste sur cet appareil.</p>
+       <div class="rr-cprog"><b>${own.length} carte${own.length>1?'s':''}</b><span>sur ${rrFmt(A.length)} · ${String(pc).replace('.',',')} %</span></div><span class="rr-prog" aria-hidden="true"><i style="width:${Math.min(100,pc)}%"></i></span>
+       <div class="rr-ctags">${[['Pionnier','avant 1970'],['Légende','1970–1989'],['Classique','1990–2009'],['Nouvelle vague','depuis 2010']].map(([k,d])=>`<span title="${d}">${k} : ${by[k]||0}</span>`).join('')}</div></article>
+   </div>
+   <div class="rr-cards rr-cards-inline" id="rrPCards">${own.length?own.map(a=>`<button type="button" class="rr-cbtn" data-n="${esc(a.name)}" aria-label="${esc(a.name)} — ouvrir la fiche">${rrCardHTML(a)}</button>`).join(''):'<p class="rr-empty">Pas encore de carte. Va dans Répertoire et lance une vidéo avec ▶ pour gagner ta première !</p>'}</div>`;
+  $('rrPSnake').onclick=()=>rrClick('snakeBtn');
+  $('rrPCards').onclick=e=>{const c=e.target.closest('[data-n]');if(!c)return;const a=all().find(x=>x.name===c.dataset.n);if(a)openSheet(a)};
+}
+function rrPaneApp(){
+  const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const x=window.rrInstallSteps?window.rrInstallSteps():null;
+  $('rrPane').innerHTML=rrPaneHead('Sur ton écran d’accueil','Application','Installe le Répertoire Reggae comme une vraie appli : gratuite, sans store et sans compte.')+
+   `<div class="rr-pane-grid">
+     <article class="rr-pcard"><h3>Pourquoi l’installer ?</h3><ul class="rr-plist"><li><b>En un geste</b> : l’icône vinyle sur ton écran d’accueil ou ton bureau.</li><li><b>Plein écran</b> : sans la barre du navigateur.</li><li><b>Même hors connexion</b> : le répertoire reste consultable.</li><li><b>Toujours à jour</b> : les nouveaux artistes arrivent tout seuls.</li></ul></article>
+     <article class="rr-pcard rr-pc-app">${st?'<h3>C’est déjà fait ✓</h3><p>Tu utilises l’appli installée sur cet appareil.</p>':`<h3>${x?x.t:'Installer l’appli'}</h3>${x?`<ol class="rr-psteps">${x.s.map(s=>`<li>${s}</li>`).join('')}</ol>`:''}<button type="button" class="rr-pbtn" id="rrPInstall">📲 Installer maintenant</button>`}</article>
+   </div>`;
+  if($('rrPInstall'))$('rrPInstall').onclick=()=>rrClick('installBtn');
+}
+function rrPaneComm(){
+  $('rrPane').innerHTML=rrPaneHead('Ensemble','Communauté','Un espace gratuit pour partager ta passion avec les autres fans.')+
+   `<div class="rr-pane-grid rr-pg3">
+     <article class="rr-pcard"><div class="rr-pc-ico" aria-hidden="true">📣</div><h3>Big up signés</h3><p>Envoie un big up à un artiste ou à la communauté, signé de ton pseudo.</p></article>
+     <article class="rr-pcard"><div class="rr-pc-ico" aria-hidden="true">💬</div><h3>Tchat en direct</h3><p>Discute avec les autres fans pendant que la musique tourne.</p></article>
+     <article class="rr-pcard"><div class="rr-pc-ico" aria-hidden="true">🗳️</div><h3>Vote et propositions</h3><p>Vote pour l’artiste du mois et propose un artiste qui manque au répertoire.</p></article>
+   </div><div class="rr-pane-act"><button type="button" class="rr-pbtn" id="rrPComm">💬 Ouvrir la communauté</button><button type="button" class="rr-pbtn rr-pbtn2" id="rrPShare">★ Partager ma sélection</button></div>`;
+  $('rrPComm').onclick=()=>rrClick('commBtn');$('rrPShare').onclick=()=>rrClick('selBtn');
+}
+function rrPaneAbout(){
+  const ab=document.querySelector('#about .box');let h='';
+  if(ab){const c=ab.cloneNode(true);c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('button.close,[data-close],.act button,.kick,h2').forEach(e=>e.remove());h=c.innerHTML}
+  $('rrPane').innerHTML=rrPaneHead('Le projet','À propos','')+`<div class="about rr-pabout"><article class="rr-pcard">${h||'<p>Le Répertoire Reggae recense les artistes reggae de 1950 à aujourd’hui.</p>'}</article></div>`;
+}
 /* ---------- cartes à collectionner ---------- */
 function rrOpenColl(){
   if(!$('rrColl')){const p=document.createElement('div');p.className='panel';p.id='rrColl';
@@ -112,7 +148,7 @@ function rrOpenColl(){
   $('rrCards').innerHTML=own.length?own.map(a=>`<button type="button" class="rr-cbtn" data-n="${esc(a.name)}" aria-label="${esc(a.name)} — ouvrir la fiche">${rrCardHTML(a)}</button>`).join(''):'<p class="rr-empty">Pas encore de carte. Lance une vidéo avec ▶ pour gagner ta première !</p>';
   $('rrColl').classList.add('open');setTimeout(()=>{try{$('rrCollT').focus()}catch(e){}},30);
 }
-function rrEarn(a){if(!a||RRH.cards[a.name])return;RRH.cards[a.name]=Date.now();rrSaveCards();const r=rrRarity(a);toast(`🃏 Nouvelle carte : ${a.name} (${r.l})`);try{rrBento()}catch(e){}}
+function rrEarn(a){if(!a||RRH.cards[a.name])return;RRH.cards[a.name]=Date.now();rrSaveCards();const r=rrRarity(a);toast(`🃏 Nouvelle carte : ${a.name} (${r.l})`);try{rrBento()}catch(e){}try{if(RRH.tab==='jeux')rrPaneJeux()}catch(e){}}
 let RR_LASTDAY=rrDayIndex();
 function rrTick(){let playing=false;
   const di=rrDayIndex();if(di!==RR_LASTDAY){RR_LASTDAY=di;try{rrDeck()}catch(e){}}
@@ -120,6 +156,6 @@ function rrTick(){let playing=false;
   try{const pl=$('player');if(pl&&pl.classList.contains('on'))playing=true}catch(e){}
   try{if(RP.yt&&RP.ready&&!rpEl().hidden&&RP.yt.getPlayerState&&RP.yt.getPlayerState()===1){playing=true;const a=RP.q[RP.i];if(a){RRH.sec[a.name]=(RRH.sec[a.name]||0)+1;if(RRH.sec[a.name]>=20)rrEarn(a)}}}catch(e){}
   const d=$('rrDeck');if(d)d.classList.toggle('spin',playing);}
-function rrHome(){try{rrDeck()}catch(e){}try{rrBento()}catch(e){}try{rrBac()}catch(e){}}
+function rrHome(){try{rrDeck()}catch(e){}try{rrBento()}catch(e){}try{rrTabs()}catch(e){}}
 setInterval(rrTick,1000);
 try{rrHome()}catch(e){}

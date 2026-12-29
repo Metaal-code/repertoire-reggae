@@ -21,6 +21,7 @@
     if(android)return{t:'Installer sur Android',s:['Dans Chrome, touche le menu <b>⋮</b> en haut à droite.','Choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».','Valide avec « Installer ».']};
     return{t:'Installer l’appli',s:['Dans la barre d’adresse, clique sur l’icône d’installation (écran avec une flèche).','Ou ouvre le menu du navigateur et choisis « Installer Répertoire Reggae ».']};
   };
+  window.rrInstallSteps=steps;
   let box=null;
   function closeHelp(){if(box){box.remove();box=null}}
   function openHelp(){

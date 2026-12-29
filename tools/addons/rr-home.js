@@ -200,14 +200,14 @@ function rrTick(){let playing=false;try{rrEcAttachSheet();rrEcTick()}catch(e){}
   try{if(RRL.sheetYT&&RRL.sheetYT.getPlayerState&&RRL.sheetYT.getPlayerState()===1&&RRL.sheetFor){const a=all().find(x=>x.name===RRL.sheetFor);if(a){RRH.sec[a.name]=(RRH.sec[a.name]||0)+1;if(RRH.sec[a.name]>=20)rrEarn(a)}}}catch(e){}
   try{if(RP.yt&&RP.ready&&!rpEl().hidden&&RP.yt.getPlayerState&&RP.yt.getPlayerState()===1){playing=true;const a=RP.q[RP.i];if(a){RRH.sec[a.name]=(RRH.sec[a.name]||0)+1;if(RRH.sec[a.name]>=20)rrEarn(a)}}}catch(e){}
   const d=$('rrDeck');if(d)d.classList.toggle('spin',playing);}
-/* fermer une fiche dont la vidéo joue : la lecture continue dans le lecteur réduit, au même moment, puis enchaîne comme la radio */
+/* fermer une fiche dont la vidéo joue : la vidéo continue dans la petite fenêtre du lecteur, au même moment, puis enchaîne comme la radio */
 function rrSheetToMini(){const p=RRL.sheetYT;if(!p||!p.getPlayerState||!$('sheet').classList.contains('open'))return;
   const st=p.getPlayerState();if(st!==1&&st!==3)return;
   const a=all().find(x=>x.name===RRL.sheetFor),id=a&&ytId(a.video);if(!id)return;
   let t=0;try{t=p.getCurrentTime()||0}catch(e){}try{p.pauseVideo()}catch(e){}
   let q=last.filter(x=>ytId(x.video)),i=q.indexOf(a);if(i<0){q=[a,...q.filter(x=>x!==a)];i=0}
   RP.src='fiche';RP.ficheName=a.name;RP.q=q;RP.startedAt=Date.now();
-  const el=rpEl();el.hidden=false;el.classList.add('min');const mb=$('rpMin');if(mb){mb.textContent='▴';mb.setAttribute('aria-label','Afficher la vidéo')}
+  const el=rpEl();el.hidden=false;el.classList.remove('min');const mb=$('rpMin');if(mb){mb.textContent='▾';mb.setAttribute('aria-label','Réduire la vidéo')}
   try{rpMusicOff()}catch(e){}rpLoad(i);
   let n=0;const iv=setInterval(()=>{n++;try{if(RP.yt&&RP.ready&&RP.yt.getVideoData&&RP.yt.getVideoData().video_id===id&&RP.yt.getPlayerState()===1){if(t>2)RP.yt.seekTo(t,true);clearInterval(iv)}}catch(e){}if(n>60)clearInterval(iv)},250);
   toast('▶ '+a.name+' continue dans le lecteur')}

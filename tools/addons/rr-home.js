@@ -4,7 +4,7 @@ try{RRH.cards=JSON.parse(localStorage.getItem('rr-cards')||'{}')||{}}catch(e){RR
 function rrSaveCards(){try{localStorage.setItem('rr-cards',JSON.stringify(RRH.cards))}catch(e){}}
 function rrRarity(a){const y=a&&a.year||0;if(y&&y<1970)return{k:'pionnier',l:'Pionnier',c:'#1f9d55'};if(y&&y<1990)return{k:'legende',l:'Légende',c:'#f2b705'};if(y>=2010)return{k:'vague',l:'Nouvelle vague',c:'#d7263d'};return{k:'classique',l:'Classique',c:'#f3ecd9'}}
 function rrPlayQueue(q,i){q=q.filter(x=>ytId(x.video));if(!q.length)return;i=Math.max(0,Math.min(q.length-1,i));
-  try{RP.q=q;RP.startedAt=Date.now();rpEl().hidden=false;rpEl().classList.remove('min');rpMusicOff();setTimeout(rpMusicOff,600);setTimeout(rpMusicOff,1500);rpLoad(i)}catch(e){}}
+  try{RP.src=RRH.nextSrc||'radio';RRH.nextSrc=null;RP.q=q;RP.startedAt=Date.now();rpEl().hidden=false;rpEl().classList.remove('min');rpMusicOff();setTimeout(rpMusicOff,600);setTimeout(rpMusicOff,1500);rpLoad(i)}catch(e){}}
 /* artiste du jour : rotation quotidienne (minuit, heure locale), en alternant les familles de genres,
    sans répétition avant d'avoir fait le tour de tous les artistes qui ont une vidéo */
 const RR_FAM={ska:'ska',rocksteady:'ska',early:'ska',twotone:'ska',skinhead:'ska',roots:'roots',nyabinghi:'roots',dub:'dub',poetry:'dub',lovers:'lovers',deejay:'dancehall',dancehall:'dancehall',ragga:'dancehall',fusion:'fusion'};
@@ -41,12 +41,12 @@ function rrDeck(){
   const hd=document.querySelector('header');if(!hd)return;
   if(!$('rrDeck')){const md=$('medal');const d=document.createElement('div');d.className='rr-deck';d.id='rrDeck';
     d.innerHTML=`<div class="rr-plinth"><div class="rr-platter"><div class="rr-disc"><div class="rr-lab" id="rrLab"></div><i class="rr-hole"></i></div></div><div class="rr-pivot"></div><div class="rr-arm"></div><div class="rr-speed"><span class="on">33</span><span>45</span></div></div>
-      <div class="rr-now" id="rrNow"><div class="rr-now-t"><small>Sur la platine aujourd'hui</small><b id="rrNowName">…</b><span id="rrNowMeta"></span><em id="rrNowNext"></em></div><button type="button" id="rrNeedle">▶ Poser l'aiguille</button></div>`;
+      <div class="rr-now" id="rrNow"><div class="rr-now-t"><small>Sur la platine aujourd'hui</small><b id="rrNowName">…</b><span id="rrNowMeta"></span><em id="rrNowNext"></em><em id="rrNowEc" hidden></em></div><button type="button" id="rrNeedle">▶ Poser l'aiguille</button></div>`;
     hd.appendChild(d);document.body.classList.add('rr-has-deck');
-    $('rrNeedle').onclick=()=>{const a=RRH.day;if(a){const q=all().filter(x=>ytId(x.video)&&x!==a);rrPlayQueue([a,...q.sort(()=>0)],0)}};
+    $('rrNeedle').onclick=()=>{const a=RRH.day;if(a){RRH.nextSrc='platine';const q=all().filter(x=>ytId(x.video)&&x!==a);rrPlayQueue([a,...q.sort(()=>0)],0)}};
     $('rrNowName').onclick=()=>{if(RRH.day)openSheet(RRH.day)};}
   if(typeof SYNCED!=='undefined'&&!SYNCED)return;
-  const a=rrDayArtist();if(!a)return;RRH.day=a;if(RRH.labFor!==a.name){RRH.labFor=a.name;$('rrLab').innerHTML=rrLabelHTML(a);$('rrLab').title='Macaron : '+a.name}$('rrNowName').textContent=a.name;$('rrNowMeta').textContent=rrMeta(a);$('rrNowNext').textContent='Prochain artiste dans '+rrNextIn();
+  const a=rrDayArtist();if(!a)return;RRH.day=a;if(RRH.labFor!==a.name){RRH.labFor=a.name;$('rrLab').innerHTML=rrLabelHTML(a);$('rrLab').title='Macaron : '+a.name}$('rrNowName').textContent=a.name;$('rrNowMeta').textContent=rrMeta(a);$('rrNowNext').textContent='Prochain artiste dans '+rrNextIn();try{rrEcStats()}catch(e){}
 }
 /* ---------- mosaïque ---------- */
 function rrBento(){
@@ -57,6 +57,9 @@ function rrBento(){
       <button type="button" class="rr-tile rr-t-wide rr-t-radio" id="rrTRadio"><h3>Radio en continu</h3><b>Tout écouter</b><span id="rrTRadioN"></span><em>▶ Lancer</em></button>
       <div class="rr-tile rr-t-wide rr-t-bu" id="rrTBu"><h3><i class="rr-dot"></i>Big up en direct</h3><div class="rr-bu-empty"><p>Pas de big up en ce moment : sois le premier !</p><button type="button" id="rrBuSend">Envoyer un big up</button></div></div>
       <div class="rr-tile rr-t-wide rr-t-don" id="rrTDon"></div>
+      <div class="rr-tile rr-t-full rr-t-ecoute" id="rrTEc"><div class="rr-ec-live"><h3><i class="rr-dot"></i>Écoutes en direct</h3><b id="rrEcNow">0</b><span id="rrEcNowL">auditeur en ce moment</span><div class="rr-ec-src"><span>📻 Radio <b id="rrEcR">0</b></span><span>💿 Platine <b id="rrEcP">0</b></span><span>▶ Vidéos <b id="rrEcV">0</b></span></div></div>
+        <div class="rr-ec-num"><div><b id="rrEcDay">—</b><span>écoutes aujourd'hui</span></div><div><b id="rrEcTot">—</b><span>écoutes depuis le début</span></div></div>
+        <div class="rr-ec-top"><h3>Les plus écoutés (7 jours)</h3><ol id="rrEcTop"><li class="rr-ec-empty">Les premières écoutes arrivent…</li></ol></div></div>
       <div class="rr-tile rr-t-full rr-t-sel" id="rrTSel"><h3>Sélection du moment</h3></div>`;
     wrap.before(b);
     const tk=$('ticker');if(tk)$('rrTSel').appendChild(tk);
@@ -65,6 +68,7 @@ function rrBento(){
     if(!grabBu()){let n=0;const t=setInterval(()=>{if(grabBu()||++n>60)clearInterval(t)},1000)}
     $('rrTColl').onclick=()=>rrTab('jeux','rrPColl');
     $('rrBuSend').onclick=()=>{const b=document.querySelector('[data-go="m"]')||$('commBtn')||$('commLink');if(b)b.click()};
+    $('rrEcTop').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const a=all().find(x=>x.name===b.dataset.n);if(a)openSheet(a)};
     $('rrTRadio').onclick=()=>{const p=$('playAll');if(p&&!p.disabled)p.click()};
     const st=$('rrStats');if(st)$('rrTStats').appendChild(st);}
   if(typeof SYNCED!=='undefined'&&!SYNCED)return;
@@ -72,6 +76,43 @@ function rrBento(){
   const v=A.filter(a=>ytId(a.video)).length;$('rrTRadioN').textContent=`${rrFmt(v)} vidéos`;
   const n=Object.keys(RRH.cards).length;$('rrTColl').innerHTML=`<h3>Ma collection</h3><b>${n}</b><span>carte${n>1?'s':''} sur ${rrFmt(A.length)}</span><i class="rr-prog"><i style="width:${Math.min(100,n/(A.length||1)*100)}%"></i></i><em>Voir mes cartes →</em>`;
 }
+/* ---------- écoutes : comptées en temps réel (radio en continu, platine, vidéos des fiches) ---------- */
+/* une écoute = au moins 20 secondes de lecture d'un même artiste ; le serveur ignore les doublons (même appareil, même artiste, 10 min) */
+const RRL={cur:null,sheetYT:null,sheetFor:null,ch:null,live:{},stats:null,t:0,pend:0,key:''};
+function rrFmtN(n){return rrFmt(Number(n||0))}
+function rrEcNowPlaying(){
+  try{if(RP.yt&&RP.ready&&!rpEl().hidden&&RP.yt.getPlayerState&&RP.yt.getPlayerState()===1){const a=RP.q[RP.i];if(a)return{src:RP.src==='platine'?'platine':'radio',name:a.name}}}catch(e){}
+  try{if(RRL.sheetYT&&RRL.sheetYT.getPlayerState&&RRL.sheetYT.getPlayerState()===1&&$('sheet').classList.contains('open')&&RRL.sheetFor)return{src:'fiche',name:RRL.sheetFor}}catch(e){}
+  return null}
+function rrEcAttachSheet(){const fr=document.querySelector('#sheetBox .vframe iframe');
+  if(!fr){RRL.sheetYT=null;return}if(fr.dataset.rrl)return;fr.dataset.rrl='1';RRL.sheetFor=(typeof cur!=='undefined'&&cur)?cur.name:null;RRL.sheetYT=null;
+  if(!/enablejsapi=1/.test(fr.src))return;
+  rpApi().then(()=>{try{RRL.sheetYT=new YT.Player(fr,{events:{onStateChange:e=>{if(e.data===1){try{if(RP.yt&&RP.yt.pauseVideo)RP.yt.pauseVideo()}catch(er){}try{rpMusicOff()}catch(er){}}}}})}catch(e){}}).catch(()=>{})}
+function rrEcTick(){
+  const np=rrEcNowPlaying(),k=np?np.src+'|'+np.name:'';
+  if(np){if(!RRL.cur||RRL.cur.k!==k)RRL.cur={k,src:np.src,name:np.name,sec:0,done:false};RRL.cur.sec++;
+    if(RRL.cur.sec>=20&&!RRL.cur.done){RRL.cur.done=true;rrEcAdd(RRL.cur.name,RRL.cur.src)}}
+  if(k!==RRL.key){RRL.key=k;rrEcTrack(np)}
+  if(++RRL.t>=60){RRL.t=0;rrEcStats()}
+  if(!RRL.ch&&window.rrSB)rrEcInit()}
+function rrEcAdd(name,src){const sb=window.rrSB;if(!sb)return;
+  sb.rpc('add_listen',{p_name:name,p_src:src,p_uid:window.rrUID||''}).then(({data})=>{if(data===true){try{RRL.ch.send({type:'broadcast',event:'ecoute',payload:{n:name,s:src}})}catch(e){}rrEcBump(name)}})}
+function rrEcBump(name){const S=RRL.stats;if(S){S.total=(+S.total||0)+1;S.today=(+S.today||0)+1;if(RRH.day&&RRH.day.name===name)S.artist=(+S.artist||0)+1;rrEcDraw()}clearTimeout(RRL.pend);RRL.pend=setTimeout(rrEcStats,4000)}
+function rrEcTrack(np){try{if(RRL.ch&&RRL.ch.state==='joined')RRL.ch.track(np?{s:np.src,a:np.name}:{s:''})}catch(e){}}
+function rrEcInit(){const sb=window.rrSB;if(!sb||RRL.ch)return;
+  const ch=sb.channel('ecoutes',{config:{presence:{key:window.rrUID||String(Math.random())},broadcast:{self:false}}});RRL.ch=ch;
+  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState(),c={radio:0,platine:0,fiche:0};Object.values(st).forEach(arr=>{const p=(arr||[]).find(x=>x.s)||{};if(c[p.s]!=null)c[p.s]++});RRL.live=c;rrEcDraw()});
+  ch.on('broadcast',{event:'ecoute'},m=>{const n=m&&m.payload&&m.payload.n;if(n)rrEcBump(n)});
+  ch.subscribe(s=>{if(s==='SUBSCRIBED')rrEcTrack(rrEcNowPlaying())});
+  rrEcStats()}
+function rrEcStats(){const sb=window.rrSB;if(!sb)return;
+  sb.rpc('listen_stats',{p_name:RRH.day?RRH.day.name:null}).then(({data})=>{if(data){RRL.stats=typeof data==='string'?JSON.parse(data):data;rrEcDraw()}})}
+function rrEcDraw(){const c=RRL.live||{},n=(c.radio||0)+(c.platine||0)+(c.fiche||0),S=RRL.stats;
+  if($('rrEcNow')){$('rrEcNow').textContent=rrFmtN(n);$('rrEcNowL').textContent=n>1?'auditeurs en ce moment':'auditeur en ce moment';$('rrEcR').textContent=c.radio||0;$('rrEcP').textContent=c.platine||0;$('rrEcV').textContent=c.fiche||0}
+  if(!S)return;
+  if($('rrEcDay')){$('rrEcDay').textContent=rrFmtN(S.today);$('rrEcTot').textContent=rrFmtN(S.total);
+    const top=Array.isArray(S.top)?S.top:[];$('rrEcTop').innerHTML=top.length?top.map(t=>`<li><button type="button" data-n="${esc(t.name)}">${esc(t.name)}</button><span>${rrFmtN(t.n)}</span></li>`).join(''):'<li class="rr-ec-empty">Les premières écoutes arrivent…</li>'}
+  const e=$('rrNowEc');if(e&&S.artist!=null){e.hidden=false;e.textContent='🎧 '+rrFmtN(S.artist)+(+S.artist>1?' écoutes':' écoute')}}
 /* ---------- onglets ---------- */
 const RR_TABS=[['rep','🎵','Répertoire'],['jeux','🎮','Jeux'],['app','📲','Application'],['comm','💬','Communauté'],['about','ℹ️','À propos']];
 function rrTabs(){
@@ -152,10 +193,11 @@ function rrOpenColl(){
 }
 function rrEarn(a){if(!a||RRH.cards[a.name])return;RRH.cards[a.name]=Date.now();rrSaveCards();const r=rrRarity(a);toast(`🃏 Nouvelle carte : ${a.name} (${r.l})`);try{rrBento()}catch(e){}try{if(RRH.tab==='jeux')rrPaneJeux()}catch(e){}}
 let RR_LASTDAY=rrDayIndex();
-function rrTick(){let playing=false;
+function rrTick(){let playing=false;try{rrEcAttachSheet();rrEcTick()}catch(e){}
   const di=rrDayIndex();if(di!==RR_LASTDAY){RR_LASTDAY=di;try{rrDeck()}catch(e){}}
   if(new Date().getSeconds()===0&&$('rrNowNext'))$('rrNowNext').textContent='Prochain artiste dans '+rrNextIn();
   try{const pl=$('player');if(pl&&pl.classList.contains('on'))playing=true}catch(e){}
+  try{if(RRL.sheetYT&&RRL.sheetYT.getPlayerState&&RRL.sheetYT.getPlayerState()===1&&RRL.sheetFor){const a=all().find(x=>x.name===RRL.sheetFor);if(a){RRH.sec[a.name]=(RRH.sec[a.name]||0)+1;if(RRH.sec[a.name]>=20)rrEarn(a)}}}catch(e){}
   try{if(RP.yt&&RP.ready&&!rpEl().hidden&&RP.yt.getPlayerState&&RP.yt.getPlayerState()===1){playing=true;const a=RP.q[RP.i];if(a){RRH.sec[a.name]=(RRH.sec[a.name]||0)+1;if(RRH.sec[a.name]>=20)rrEarn(a)}}}catch(e){}
   const d=$('rrDeck');if(d)d.classList.toggle('spin',playing);}
 function rrHome(){try{rrDeck()}catch(e){}try{rrBento()}catch(e){}try{rrTabs()}catch(e){}}

@@ -170,6 +170,12 @@ DJS = open(os.path.join(AD, 'rr-design.js'), encoding='utf-8').read()
 put_block('<style id="rr-design">\n', '</style>\n', DCSS, '</head>', 'design : styles', before=True)
 put_block('\n/* rr-design:start */\n', '/* rr-design:end */\n', DJS, "const rer=()=>{shown=150;render()};", 'design : code')
 
+# 10) écoutes en temps réel : accès au client Supabase, source de la radio, vidéos des fiches pilotables
+sub_once("const sb=sbLib.createClient(LIVE.url,LIVE.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storageKey:'rr-auth'}});",
+         "const sb=sbLib.createClient(LIVE.url,LIVE.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storageKey:'rr-auth'}});window.rrSB=sb;window.rrUID=uid;", 'écoutes : client')
+sub_once("function rpStart(){", "function rpStart(){RP.src='radio';", 'écoutes : source radio')
+sub_once('embed/${id}?rel=0"', 'embed/${id}?rel=0&enablejsapi=1"', 'écoutes : vidéos des fiches')
+
 # 9) platine, mosaïque, bac à vinyles, cartes à collectionner
 HCSS = open(os.path.join(AD, 'rr-home.css'), encoding='utf-8').read()
 HJS = open(os.path.join(AD, 'rr-home.js'), encoding='utf-8').read()

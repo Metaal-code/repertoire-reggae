@@ -16,7 +16,7 @@ function rrPlayFrom(a){
   let q=last.filter(x=>ytId(x.video));let i=q.indexOf(a);
   if(i<0){q=[a,...q.filter(x=>x!==a)];i=0}
   if(!ytId(a.video)){toast('Pas de vidéo pour cet artiste');return}
-  try{RP.q=q;RP.startedAt=Date.now();rpEl().hidden=false;rpEl().classList.remove('min');rpMusicOff();setTimeout(rpMusicOff,600);setTimeout(rpMusicOff,1500);rpLoad(i)}catch(e){}
+  try{RP.src='radio';RP.q=q;RP.startedAt=Date.now();rpEl().hidden=false;rpEl().classList.remove('min');rpMusicOff();setTimeout(rpMusicOff,600);setTimeout(rpMusicOff,1500);rpLoad(i)}catch(e){}
 }
 function rrDesign(){
   /* chiffres clés */

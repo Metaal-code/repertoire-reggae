@@ -121,3 +121,18 @@ body[data-rr-tab]:not([data-rr-tab="rep"]) #rrBento,body[data-rr-tab]:not([data-
 @media(max-width:699px){.rr-tabsbar{padding:8px 12px}.rr-tabsbar button{min-height:42px;padding:0 14px;font-size:14px}.rr-pane{margin:0 12px 90px}}
 .rr-empty{color:var(--mut);text-align:center;margin:auto;grid-column:1/-1;padding:20px}
 body.rr-has-tabs #rrBento{margin-top:16px}
+/* écoutes en direct */
+.rr-t-ecoute{display:grid;grid-template-columns:1.1fr 1fr 1.3fr;gap:18px;align-items:stretch;min-height:0}
+.rr-ec-live,.rr-ec-top{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rr-ec-live>b{font:400 52px/1 Anton,sans-serif;color:var(--goldi)}.rr-ec-live>span{color:var(--mut);font-size:14px}
+.rr-ec-src{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rr-ec-src span{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--chip);color:var(--ink)}
+.rr-ec-num{display:grid;gap:10px;align-content:center}.rr-ec-num div{padding:12px 14px;border-radius:16px;background:var(--chip)}
+.rr-ec-num b{display:block;font:400 32px/1 Anton,sans-serif;color:var(--ink)}.rr-ec-num span{font-size:13px;color:var(--mut)}
+.rr-ec-top ol{margin:0;padding:0;list-style:none;counter-reset:t;display:grid;gap:4px}
+.rr-ec-top li{counter-increment:t;display:flex;align-items:center;gap:8px;font-size:14px}
+.rr-ec-top li:not(.rr-ec-empty)::before{content:counter(t);flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:var(--gold);color:#14110c}
+.rr-ec-top li button{all:unset;cursor:pointer;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:600;min-height:28px;display:flex;align-items:center}
+.rr-ec-top li button:hover{color:var(--goldi)}.rr-ec-top li button:focus-visible{outline:2px solid var(--gold)}
+.rr-ec-top li span{color:var(--mut);font-variant-numeric:tabular-nums}.rr-ec-empty{color:var(--mut)}
+#rrNowEc{color:var(--goldi)!important;opacity:1!important}
+@media(max-width:900px){.rr-t-ecoute{grid-template-columns:minmax(0,1fr)}.rr-ec-num{grid-template-columns:1fr 1fr}}

@@ -976,7 +976,7 @@ const PRISTINE=('<!DOCTYPE html>\n'+document.documentElement.outerHTML)
   .replace(/<style>artifact-sync,artifact-local\{display:contents\}<\/style>/g,'');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const GEN={ska:'ska',rocksteady:'rocksteady',early:'early reggae',roots:'roots reggae',dub:'dub',lovers:'lovers rock',deejay:'deejay / toasting',dancehall:'dancehall',ragga:'ragga',fusion:'reggae fusion',poetry:'dub poetry',twotone:'2-tone',skinhead:'skinhead reggae',nyabinghi:'nyabinghi'};
+const GEN={ska:'ska',rocksteady:'rocksteady',early:'early reggae',roots:'roots reggae',dub:'dub',lovers:'lovers rock',deejay:'deejay / toasting',dancehall:'dancehall',ragga:'ragga',fusion:'reggae fusion',seggae:'seggae',poetry:'dub poetry',twotone:'2-tone',skinhead:'skinhead reggae',nyabinghi:'nyabinghi'};
 const REV=Object.fromEntries(Object.entries(GEN).map(([k,v])=>[v,k]));
 const CC={JM:'Jamaïque',GB:'Royaume-Uni',FR:'France',US:'États-Unis',CI:"Côte d'Ivoire",ZA:'Afrique du Sud',NG:'Nigeria',GH:'Ghana',DE:'Allemagne',IT:'Italie',BR:'Brésil',NZ:'Nouvelle-Zélande',AR:'Argentine',PR:'Porto Rico',BM:'Bermudes',JP:'Japon',GP:'Guadeloupe',MQ:'Martinique',ES:'Espagne',PA:'Panama',CA:'Canada',AU:'Australie',SN:'Sénégal',TT:'Trinité-et-Tobago',BB:'Barbade',NL:'Pays-Bas',BE:'Belgique',CH:'Suisse',PL:'Pologne',MX:'Mexique',CO:'Colombie',CL:'Chili',GN:'Guinée',ML:'Mali',KE:'Kenya',RE:'La Réunion',GF:'Guyane',HT:'Haïti',CU:'Cuba',BS:'Bahamas',VI:'Îles Vierges'};
 let regionName=null;try{regionName=new Intl.DisplayNames(['fr'],{type:'region'})}catch(e){}
@@ -993,6 +993,7 @@ const ERAS=[
  {t:'Dancehall',y:'années 80+',g:'dancehall',d:1980,x:'Riddims plus nus puis numériques, deejays et chanteurs au premier plan.'},
  {t:'Ragga',y:'1985+',g:'ragga',d:null,x:'Le dancehall entièrement électronique, qui conquiert l\u2019Europe et la France.'},
  {t:'Reggae fusion',y:'dans le monde',g:'fusion',d:null,x:'Le reggae croisé avec la pop, le rock, le hip-hop : de Londres à la Californie.'},
+ {t:'Seggae',y:'dès 1985',g:'seggae',d:1980,x:'Le séga mauricien rencontre le reggae : né à l’île Maurice avec Kaya, il gagne La Réunion et tout l’océan Indien.'},
  {t:'Revival roots',y:'2010+',g:'roots',d:2010,x:'Une nouvelle génération jamaïcaine renoue avec les instruments et le message.'}];
 const SEED=`Skatalites|1964|JM|ska|G
 Prince Buster|1961|JM|ska,rocksteady|P
@@ -1501,7 +1502,7 @@ function rrPlayQueue(q,i){q=q.filter(x=>ytId(x.video));if(!q.length)return;i=Mat
   try{RP.src=RRH.nextSrc||'radio';RRH.nextSrc=null;RP.q=q;RP.startedAt=Date.now();rpEl().hidden=false;rpEl().classList.remove('min');rpMusicOff();setTimeout(rpMusicOff,600);setTimeout(rpMusicOff,1500);rpLoad(i)}catch(e){}}
 /* artiste du jour : rotation quotidienne (minuit, heure locale), en alternant les familles de genres,
    sans répétition avant d'avoir fait le tour de tous les artistes qui ont une vidéo */
-const RR_FAM={ska:'ska',rocksteady:'ska',early:'ska',twotone:'ska',skinhead:'ska',roots:'roots',nyabinghi:'roots',dub:'dub',poetry:'dub',lovers:'lovers',deejay:'dancehall',dancehall:'dancehall',ragga:'dancehall',fusion:'fusion'};
+const RR_FAM={ska:'ska',rocksteady:'ska',early:'ska',twotone:'ska',skinhead:'ska',roots:'roots',nyabinghi:'roots',dub:'dub',poetry:'dub',lovers:'lovers',deejay:'dancehall',dancehall:'dancehall',ragga:'dancehall',fusion:'fusion',seggae:'roots'};
 const RR_FAMS=['roots','dancehall','ska','dub','lovers','fusion'];
 let RR_SEQ=null,RR_SEQN=-1;
 function rrDaySeq(){const A=all().filter(a=>ytId(a.video));if(RR_SEQ&&RR_SEQN===A.length)return RR_SEQ;

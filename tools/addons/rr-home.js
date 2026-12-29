@@ -115,7 +115,7 @@ function rrPaneApp(){
   const x=window.rrInstallSteps?window.rrInstallSteps():null;
   $('rrPane').innerHTML=rrPaneHead('Sur ton écran d’accueil','Application','Installe le Répertoire Reggae comme une vraie appli : gratuite, sans store et sans compte.')+
    `<div class="rr-pane-grid">
-     <article class="rr-pcard"><h3>Pourquoi l’installer ?</h3><ul class="rr-plist"><li><b>En un geste</b> : l’icône vinyle sur ton écran d’accueil ou ton bureau.</li><li><b>Plein écran</b> : sans la barre du navigateur.</li><li><b>Même hors connexion</b> : le répertoire reste consultable.</li><li><b>Toujours à jour</b> : les nouveaux artistes arrivent tout seuls.</li></ul></article>
+     <article class="rr-pcard"><h3>Pourquoi l’installer ?</h3><ul class="rr-plist"><li><b>En un geste</b> : l’icône vinyle sur ton écran d’accueil ou ton bureau.</li><li><b>Plein écran</b> : sans la barre du navigateur.</li><li><b>Même hors connexion</b> : le répertoire reste consultable.</li><li><b>Toujours à jour</b> : de nouveaux artistes répertoriés en temps réel, régulièrement !</li></ul></article>
      <article class="rr-pcard rr-pc-app">${st?'<h3>C’est déjà fait ✓</h3><p>Tu utilises l’appli installée sur cet appareil.</p>':`<h3>${x?x.t:'Installer l’appli'}</h3>${x?`<ol class="rr-psteps">${x.s.map(s=>`<li>${s}</li>`).join('')}</ol>`:''}<button type="button" class="rr-pbtn" id="rrPInstall">📲 Installer maintenant</button>`}</article>
    </div>`;
   if($('rrPInstall'))$('rrPInstall').onclick=()=>rrClick('installBtn');

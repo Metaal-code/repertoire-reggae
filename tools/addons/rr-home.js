@@ -16,7 +16,9 @@ function rrDaySeq(){const A=all().filter(a=>ytId(a.video));if(RR_SEQ&&RR_SEQN===
   RR_FAMS.forEach(f=>g[f].sort((x,y)=>(rrHash('jour:'+x.name)-rrHash('jour:'+y.name))||x.name.localeCompare(y.name)));
   const seq=[];let left=true;for(let r=0;left;r++){left=false;RR_FAMS.forEach(f=>{if(r<g[f].length){seq.push(g[f][r]);left=true}})}
   RR_SEQ=seq;RR_SEQN=A.length;return seq}
-function rrDayIndex(d){d=d||new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,28))/864e5)}
+/* RR_DAY_SKIP : nombre d'artistes sautés dans la rotation (+1 = passer au suivant) */
+const RR_DAY_SKIP=1;
+function rrDayIndex(d){d=d||new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,28))/864e5)+RR_DAY_SKIP}
 function rrDayArtist(){const q=rrDaySeq();if(!q.length)return null;const i=((rrDayIndex()%q.length)+q.length)%q.length;return q[i]}
 function rrNextIn(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),ms=m-n,h=Math.floor(ms/36e5),mn=Math.floor(ms%36e5/6e4);return h?`${h} h ${String(mn).padStart(2,'0')}`:`${mn} min`}
 function rrMeta(a){return [a.country,a.year?String(a.year):'',(a.genres||[]).slice(0,2).map(glabel).join(', ')].filter(Boolean).join(' · ')}

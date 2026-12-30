@@ -1705,6 +1705,9 @@ function rrTick(){let playing=false;try{rrEcAttachSheet();rrEcTick()}catch(e){}
   try{const pl=$('player');if(pl&&pl.classList.contains('on'))playing=true}catch(e){}
   try{if(RRL.sheetYT&&RRL.sheetYT.getPlayerState&&RRL.sheetYT.getPlayerState()===1&&RRL.sheetFor){const a=all().find(x=>x.name===RRL.sheetFor);if(a){RRH.sec[a.name]=(RRH.sec[a.name]||0)+1;if(RRH.sec[a.name]>=20)rrEarn(a)}}}catch(e){}
   try{if(RP.yt&&RP.ready&&!rpEl().hidden&&RP.yt.getPlayerState&&RP.yt.getPlayerState()===1){playing=true;const a=RP.q[RP.i];if(a){RRH.sec[a.name]=(RRH.sec[a.name]||0)+1;if(RRH.sec[a.name]>=20)rrEarn(a)}}}catch(e){}
+  /* le macaron du vinyle prend le nom de l'artiste en écoute (radio, platine, fiche, artiste au hasard…), sinon celui de l'artiste du jour */
+  try{const np=rrEcNowPlaying(),la=np?all().find(x=>x.name===np.name):null;if(la)playing=true;const tg=la||RRH.day,lb=$('rrLab');
+    if(tg&&lb&&RRH.labFor!==tg.name){RRH.labFor=tg.name;lb.innerHTML=rrLabelHTML(tg);lb.title=(la?'En écoute : ':'Macaron : ')+tg.name}}catch(e){}
   const d=$('rrDeck');if(d)d.classList.toggle('spin',playing);}
 /* fermer une fiche dont la vidéo joue : la vidéo continue dans la petite fenêtre du lecteur, au même moment, puis enchaîne comme la radio */
 function rrSheetToMini(){const p=RRL.sheetYT;if(!p||!p.getPlayerState||!$('sheet').classList.contains('open'))return;

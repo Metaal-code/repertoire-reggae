@@ -1699,6 +1699,11 @@ function rrOpenColl(){
 }
 function rrEarn(a){if(!a||RRH.cards[a.name])return;RRH.cards[a.name]=Date.now();rrSaveCards();const r=rrRarity(a);toast(`🃏 Nouvelle carte : ${a.name} (${r.l})`);try{rrBento()}catch(e){}try{if(RRH.tab==='jeux')rrPaneJeux()}catch(e){}}
 let RR_LASTDAY=rrDayIndex();
+/* artiste « en cours » pour le macaron : aussi pendant le chargement ou une pub YouTube (tant que la lecture n'est ni en pause ni finie) */
+function rrLabelNow(){
+  try{if(RP.yt&&!rpEl().hidden&&RP.yt.getPlayerState){const st=RP.yt.getPlayerState(),a=RP.q[RP.i];if(a&&st!==2&&st!==0&&st!==5)return{src:'radio',name:a.name}}}catch(e){}
+  try{if(RRL.sheetYT&&RRL.sheetYT.getPlayerState&&$('sheet').classList.contains('open')&&RRL.sheetFor){const st=RRL.sheetYT.getPlayerState();if(st===1||st===3||st===-1&&RRL.sheetStarted)return{src:'fiche',name:RRL.sheetFor}}}catch(e){}
+  return null}
 function rrTick(){let playing=false;try{rrEcAttachSheet();rrEcTick()}catch(e){}
   const di=rrDayIndex();if(di!==RR_LASTDAY){RR_LASTDAY=di;try{rrDeck()}catch(e){}}
   if(new Date().getSeconds()===0&&$('rrNowNext'))$('rrNowNext').textContent='Prochain artiste dans '+rrNextIn();
@@ -1706,7 +1711,7 @@ function rrTick(){let playing=false;try{rrEcAttachSheet();rrEcTick()}catch(e){}
   try{if(RRL.sheetYT&&RRL.sheetYT.getPlayerState&&RRL.sheetYT.getPlayerState()===1&&RRL.sheetFor){const a=all().find(x=>x.name===RRL.sheetFor);if(a){RRH.sec[a.name]=(RRH.sec[a.name]||0)+1;if(RRH.sec[a.name]>=20)rrEarn(a)}}}catch(e){}
   try{if(RP.yt&&RP.ready&&!rpEl().hidden&&RP.yt.getPlayerState&&RP.yt.getPlayerState()===1){playing=true;const a=RP.q[RP.i];if(a){RRH.sec[a.name]=(RRH.sec[a.name]||0)+1;if(RRH.sec[a.name]>=20)rrEarn(a)}}}catch(e){}
   /* le macaron du vinyle prend le nom de l'artiste en écoute (radio, platine, fiche, artiste au hasard…), sinon celui de l'artiste du jour */
-  try{const np=rrEcNowPlaying(),la=np?all().find(x=>x.name===np.name):null;if(la)playing=true;const tg=la||RRH.day,lb=$('rrLab');
+  try{const np=rrEcNowPlaying()||rrLabelNow(),la=np?all().find(x=>x.name===np.name):null;if(la)playing=true;const tg=la||RRH.day,lb=$('rrLab');
     if(tg&&lb&&RRH.labFor!==tg.name){RRH.labFor=tg.name;lb.innerHTML=rrLabelHTML(tg);lb.title=(la?'En écoute : ':'Macaron : ')+tg.name}}catch(e){}
   const d=$('rrDeck');if(d)d.classList.toggle('spin',playing);}
 /* fermer une fiche dont la vidéo joue : la vidéo continue dans la petite fenêtre du lecteur, au même moment, puis enchaîne comme la radio */

@@ -28,7 +28,7 @@ country, genres, year, repere = dl.get('Pays', ''), dl.get('Genres', ''), dl.get
 bio_sec = re.search(r'Biographie</h2>(.*?)<h2', h, re.S)
 paras = [tx(p) for p in re.findall(r'<p[^>]*>(.*?)</p>', bio_sec.group(1), re.S)] if bio_sec else []
 paras = [p for p in paras if len(p) > 25 and p.count('•') < 2]
-meta = ' · '.join(x for x in [country, ('depuis ' + year) if year else '', genres] if x)
+meta = ' · '.join(x for x in [country, (('depuis ' + year) if year.isdigit() else ('actif ' + year)) if year else '', genres] if x)
 
 # ---------- musique Metaal-Liquide (rotation quotidienne) ----------
 TRACKS = [('ml-angel-of-liberty.mp4', 'Angel of Liberty'), ('ml-choisis-bien-ton-camp.mp4', 'Choisis bien ton camp'),

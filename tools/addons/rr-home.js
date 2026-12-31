@@ -42,11 +42,20 @@ function rrLabelHTML(a){const fam=RR_FAM[(a.genres||[])[0]]||'roots',[bg,ink,acc
 function rrDeck(){
   const hd=document.querySelector('header');if(!hd)return;
   if(!$('rrDeck')){const md=$('medal');const d=document.createElement('div');d.className='rr-deck';d.id='rrDeck';
-    d.innerHTML=`<div class="rr-plinth"><div class="rr-platter"><div class="rr-disc"><div class="rr-lab" id="rrLab"></div><i class="rr-hole"></i></div></div><div class="rr-pivot"></div><div class="rr-arm"></div><div class="rr-speed"><span class="on">33</span><span>45</span></div></div>
+    d.innerHTML=`<div class="rr-plinth"><span class="rr-brand" aria-hidden="true">RR-1950 <i>·</i> Direct Drive</span>
+        <div class="rr-platter"><i class="rr-strobe"></i><div class="rr-mat"></div><div class="rr-disc"><div class="rr-lab" id="rrLab"></div><i class="rr-hole"></i></div><i class="rr-sheen"></i><i class="rr-spindle"></i></div>
+        <i class="rr-lamp" aria-hidden="true"></i>
+        <div class="rr-armbase" aria-hidden="true"><i class="rr-weight"></i><i class="rr-gimbal"></i></div>
+        <i class="rr-rest" aria-hidden="true"></i><i class="rr-cue" aria-hidden="true"></i>
+        <div class="rr-arm" aria-hidden="true"><i class="rr-tube"></i><i class="rr-head"><i class="rr-cart"></i><i class="rr-lift"></i></i></div>
+        <div class="rr-pitch" aria-hidden="true"><i class="rr-pitch-t"></i><i class="rr-pitch-k"></i><b>Pitch</b></div>
+        <div class="rr-speed" aria-hidden="true"><span class="on">33</span><span>45</span></div>
+        <button type="button" class="rr-start" id="rrStart" aria-label="Lancer ou arrêter la platine"><i class="rr-led"></i><span>Start · Stop</span></button></div>
       <div class="rr-now" id="rrNow"><div class="rr-now-t"><small>Sur la platine aujourd'hui</small><b id="rrNowName">…</b><span id="rrNowMeta"></span><em id="rrNowNext"></em><em id="rrNowEc" hidden></em></div><button type="button" id="rrNeedle">▶ Poser l'aiguille</button></div>`;
     hd.appendChild(d);document.body.classList.add('rr-has-deck');
     $('rrNeedle').onclick=()=>{const a=RRH.day;if(a){RRH.nextSrc='platine';const q=all().filter(x=>ytId(x.video)&&x!==a);rrPlayQueue([a,...q.sort(()=>0)],0)}};
-    $('rrNowName').onclick=()=>{if(RRH.day)openSheet(RRH.day)};}
+    $('rrNowName').onclick=()=>{if(RRH.day)openSheet(RRH.day)};
+    $('rrStart').onclick=()=>{if($('rrDeck').classList.contains('spin')){try{if(RP.yt&&!rpEl().hidden)RP.yt.pauseVideo()}catch(e){}try{if(RRL.sheetYT)RRL.sheetYT.pauseVideo()}catch(e){}try{const pl=$('player');if(pl&&pl.classList.contains('on'))$('playBtn').click()}catch(e){}}else $('rrNeedle').click()};}
   if(typeof SYNCED!=='undefined'&&!SYNCED)return;
   const a=rrDayArtist();if(!a)return;RRH.day=a;if(RRH.labFor!==a.name){RRH.labFor=a.name;$('rrLab').innerHTML=rrLabelHTML(a);$('rrLab').title='Macaron : '+a.name}$('rrNowName').textContent=a.name;$('rrNowMeta').textContent=rrMeta(a);$('rrNowNext').textContent='Prochain artiste dans '+rrNextIn();try{rrEcStats()}catch(e){}
 }
